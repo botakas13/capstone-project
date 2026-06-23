@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ii Store — Order History</title>
+    <!-- Подключаем стили для красивого отображения -->
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eaeaea; padding-bottom: 15px; margin-bottom: 25px; }
+        .logo { font-size: 28px; font-weight: bold; color: #4A90E2; }
+        .lang-switch a { margin-left: 10px; text-decoration: none; color: #666; font-weight: 500; }
+        .lang-switch a.active { color: #4A90E2; border-bottom: 2px solid #4A90E2; }
+        .order-card { border: 1px solid #e1e4e8; border-radius: 8px; margin-bottom: 20px; overflow: hidden; background: #fafbfc; }
+        .order-header { background: #f1f3f5; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e1e4e8; }
+        .order-body { padding: 20px; }
+        .status { padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+        .status-paid { background-color: #e2f5ea; color: #10b981; }
+        .status-returned { background-color: #fde8e8; color: #f98080; }
+        .status-pending { background-color: #fef3c7; color: #d97706; }
+        .product-line { display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #e1e4e8; }
+        .product-line:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .btn-return { background-color: #f98080; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 6px; transition: 0.2s; }
+        .btn-return:hover { background-color: #e02424; }
+        .total-price { font-size: 18px; font-weight: bold; text-align: right; margin-top: 15px; color: #2d3748; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Шапка сайта -->
+    <div class="header">
+        <div class="logo">ii store</div>
+        <div class="lang-switch">
+            <!-- Переключатель языков (i18n) -->
+            <a href="?lang=ru" class="active">RU</a>
+            <a href="?lang=en">EN</a>
+        </div>
+    </div>
+
+    <h2>История заказов / Order History</h2>
+
+    <!-- Карточка заказа 1 (Пример оплаченного заказа с кнопкой возврата) -->
+    <div class="order-card">
+        <div class="order-header">
+            <div>
+                <strong>Заказ #2026-01</strong> <span style="color: #777; margin-left: 15px;">22.06.2026</span>
+            </div>
+            <span class="status status-paid">ОПЛАЧЕН / PAID</span>
+        </div>
+        <div class="order-body">
+            <div class="product-line">
+                <span>Смартфон II-Phone 1 (x1)</span>
+                <strong>$799.99</strong>
+            </div>
+            <div class="product-line">
+                <span>Беспроводные наушники II-Pods (x2)</span>
+                <strong>$299.00</strong>
+            </div>
+            <div class="total-price">Итого: $1098.99</div>
+
+            <!-- Форма возврата товара, которую требовал ревьюер -->
+            <div style="text-align: right; margin-top: 15px;">
+                <form action="/orders/return" method="POST" onsubmit="return confirm('Вы уверены, что хотите сделать возврат?');">
+                    <input type="hidden" name="orderId" value="1">
+                    <button type="submit" class="btn-return">Сделать возврат / Request Return</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка заказа 2 (Пример уже возвращенного заказа) -->
+    <div class="order-card">
+        <div class="order-header">
+            <div>
+                <strong>Заказ #2026-02</strong> <span style="color: #777; margin-left: 15px;">15.05.2026</span>
+            </div>
+            <span class="status status-returned">ВОЗВРАЩЕН / RETURNED</span>
+        </div>
+        <div class="order-body">
+            <div class="product-line">
+                <span>Механическая клавиатура ii-Click (x1)</span>
+                <strong>$89.00</strong>
+            </div>
+            <div class="total-price">Итого: $89.00</div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

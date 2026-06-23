@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{brand.name} + ' - Register'">ii Clothing - Register</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .register-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        h2 { margin-bottom: 20px; color: #333; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        button:hover { background-color: #218838; }
+        .lang-switch { position: absolute; top: 20px; right: 20px; }
+        .lang-switch a { margin-left: 10px; text-decoration: none; color: #007bff; font-weight: bold; }
+        .login-link { margin-top: 15px; display: block; font-size: 14px; color: #007bff; text-decoration: none; }
+        .login-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<!-- Language Switcher -->
+<div class="lang-switch">
+    <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>
+</div>
+
+<div class="register-card">
+    <!-- Our Logo -->
+    <h1 style="margin: 0 0 10px 0; color: #333;">ii</h1>
+    <h2 th:text="#{register.title}">Create your clothing account</h2>
+    <div th:if="${error}"
+         style="color: #721c24; background-color: #f8d7da; border: 1px solid #f5c6cb; padding: 10px; border-radius: 4px; margin-bottom: 15px; font-size: 14px; text-align: left;">
+        <span th:text="${error}">Validation error message goes here</span>
+    </div>
+    <!-- Форма регистрации отправляет POST-запрос на /register -->
+    <form th:action="@{/register}" method="POST">
+        <div class="input-group">
+            <label th:text="#{register.username}">Username</label>
+            <input type="text" name="username" required placeholder="alex_ii">
+        </div>
+        <div class="input-group">
+            <label th:text="#{register.email}">Email Address</label>
+            <input type="email" name="email" required placeholder="alex@example.com">
+        </div>
+        <div class="input-group">
+            <label th:text="#{register.password}">Password</label>
+            <input type="password" name="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" th:text="#{register.button}">SIGN UP</button>
+    </form>
+
+    <!-- Ссылка назад на логин -->
+    <a th:href="@{/login}" class="login-link" th:text="#{register.login.link}">Already have an account? Sign In</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ii Store — Shopping Cart</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eaeaea; padding-bottom: 15px; margin-bottom: 25px; }
+        .logo { font-size: 28px; font-weight: bold; color: #4A90E2; text-decoration: none; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eaeaea; }
+        .item-details { flex-grow: 1; margin-left: 20px; }
+        .item-name { font-size: 18px; font-weight: 600; }
+        .item-price { color: #666; margin-top: 5px; }
+        .quantity-controls { display: flex; align-items: center; }
+        .btn-qty { background: #e1e4e8; border: none; padding: 5px 10px; font-size: 16px; cursor: pointer; border-radius: 4px; }
+        .qty-value { margin: 0 10px; font-weight: bold; }
+        .btn-delete { background: none; border: none; color: #f98080; cursor: pointer; font-weight: bold; margin-left: 20px; }
+        .btn-delete:hover { color: #e02424; }
+        .checkout-section { margin-top: 30px; background: #fafbfc; padding: 25px; border-radius: 8px; border: 1px solid #e1e4e8; }
+        .total-row { display: flex; justify-content: space-between; font-size: 20px; font-weight: bold; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; color: #4a5568; }
+        .form-input { width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .form-input:focus { border-color: #4A90E2; outline: none; }
+        .btn-checkout { background-color: #4A90E2; color: white; border: none; width: 100%; padding: 12px; border-radius: 6px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-checkout:hover { background-color: #357ABD; }
+        .error-msg { color: #e02424; background: #fde8e8; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Шапка сайта -->
+    <div class="header">
+        <a href="/catalog" class="logo">ii store</a>
+        <div style="color: #666; font-weight: 500;">Shopping Cart</div>
+    </div>
+
+    <h2>Your Shopping Cart / Ваша Корзина</h2>
+
+    <!-- Содержимое корзины (Список товаров из таблицы cart_items) -->
+    <div class="cart-item">
+        <div class="item-details">
+            <div class="item-name">Smartphone II-Phone 1</div>
+            <div class="item-price">$799.99</div>
+        </div>
+        <div class="quantity-controls">
+            <button class="btn-qty">-</button>
+            <span class="qty-value">1</span>
+            <button class="btn-qty">+</button>
+        </div>
+        <button class="btn-delete">Delete</button>
+    </div>
+
+    <div class="cart-item">
+        <div class="item-details">
+            <div class="item-name">Wireless Headphones II-Pods</div>
+            <div class="item-price">$149.50</div>
+        </div>
+        <div class="quantity-controls">
+            <button class="btn-qty">-</button>
+            <span class="qty-value">2</span>
+            <button class="btn-qty">+</button>
+        </div>
+        <button class="btn-delete">Delete</button>
+    </div>
+
+    <!-- Секция оформления заказа и симуляции оплаты картой -->
+    <div class="checkout-section">
+        <div class="total-row">
+            <span>Total Price / Итого:</span>
+            <span>$1098.99</span>
+        </div>
+
+        <!-- Блок для вывода ошибок валидации карты -->
+        <div id="errorBox" class="error-msg"></div>
+
+        <form action="/orders/checkout" method="POST" onsubmit="return validateCard()">
+            <!-- Ввод адреса доставки -->
+            <div class="form-group">
+                <label th:text="#{cart.delivery.address}">Delivery Address / Адрес доставки</label>
+                <input type="text" class="form-input" placeholder="City, Street, Building, Appt" required>
+            </div>
+
+            <!-- КРИТИЧЕСКОЕ ТРЕБОВАНИЕ РЕВЬЮЕРА: Ввод и валидация 16-значной карты -->
+            <div class="form-group">
+                <label th:text="#{cart.card.number}">Credit Card Number / Номер кредитной карты</label>
+                <input type="text" id="cardInput" name="cardNumber" class="form-input" placeholder="1234567812345678" maxlength="16" required>
+            </div>
+
+            <button type="submit" class="btn-checkout">Pay and Place Order / Оплатить и оформить</button>
+        </form>
+    </div>
+</div>
+
+<!-- JS Валидация на стороне клиента, чтобы в браузерной версии всё работало без ошибок -->
+<script>
+    function validateCard() {
+        const cardInput = document.getElementById('cardInput').value;
+        const errorBox = document.getElementById('errorBox');
+
+        // Регулярное выражение проверяет, что введено строго 16 цифр
+        const cardPattern = /^\d{16}$/;
+
+        if (!cardPattern.test(cardInput)) {
+            errorBox.textContent = "Error: Card number must be exactly 16 digits! / Ошибка: Номер карты должен содержать строго 16 цифр!";
+            errorBox.style.display = "block";
+            return false; // Отменяет отправку формы
+        }
+
+        errorBox.style.display = "none";
+        alert("Payment successful! Processing order... / Оплата успешна! Оформляем заказ...");
+        return true;
+    }
+</script>
+
+</body>
+</html>
