@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Order #' + ${order.id} + ' Details - ii Store'">Order Details</title>
+    <style>
+        /* Общие настройки разметки */
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        /* Шапка сайта: Строгий графитово-угольный цвет для концентрации */
+        .brand-header {
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(135deg, #1e2227 0%, #2d3238 100%); padding: 15px 20px; border-radius: 4px;
+            margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .brand-logo-container { text-decoration: none; }
+
+        /* Ярко-малиновый фирменный логотип */
+        .brand-logo-box {
+            width: 75px; height: 52px;
+            background: linear-gradient(135deg, #a6126d 0%, #c71585 100%);
+            border: 2px solid #e2ccd5; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+        }
+        .logo-text { font-size: 34px; font-weight: bold; color: #ffffff; letter-spacing: -2px; line-height: 1; }
+
+        .logo-phrase-container { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .logo-phrase-box {
+            background-color: #ffffff; color: #2d3238; font-weight: bold; font-size: 14px;
+            padding: 12px 0; width: 100%; max-width: 450px; text-align: center;
+            border-radius: 14px; border: 1px solid #ccc; letter-spacing: 1px;
+        }
+
+        .header-right-controls { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+        .controls-top-row { display: flex; align-items: center; gap: 20px; }
+        .brand-lang-switch, .brand-lang-switch a { color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .brand-lang-switch a:hover { color: #f5c2d5; }
+
+        .controls-bottom-row { display: flex; align-items: center; gap: 18px; }
+        .user-welcome { color: #ffffff; font-size: 15px; font-weight: bold; margin-right: 5px; }
+        .text-link { color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; transition: color 0.2s; }
+        .text-link:hover { color: #f5c2d5; text-decoration: underline; }
+
+        .logout-link { color: #ff8080; text-decoration: none; font-size: 14px; font-weight: bold; transition: color 0.2s; }
+        .logout-link:hover { color: #ffffff; text-decoration: underline; }
+
+        /* Карточка деталей заказа — приведена к нашей бежевой подложке */
+        .order-meta-box { background-color: #fbf6ee; border: 1px solid #e4d8c5; border-radius: 8px; padding: 20px; margin-bottom: 25px; }
+        .order-title { font-size: 22px; font-weight: bold; margin-top: 0; margin-bottom: 15px; color: #2b0011; }
+        .meta-line { font-size: 15px; margin-bottom: 8px; color: #1a000a; }
+        .meta-label { font-weight: bold; color: #a6126d; } /* Названия полей выделены ярким малиновым */
+
+        /* Использована оригинальная блочная структура списка товаров */
+        .order-items-list { background-color: #ffffff; border: 1px solid #eef0f4; border-radius: 8px; padding: 15px; margin-bottom: 30px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .order-item-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 10px; border-bottom: 1px solid #eef0f4; }
+        .order-item-row:last-child { border-bottom: none; }
+        .item-name { font-size: 16px; font-weight: 600; color: #1a1a1a; }
+        .item-meta { font-size: 15px; color: #a6126d; font-weight: bold; } /* Цены товаров внутри заказа стали малиновыми */
+
+        /* Кнопка "Назад" в строгом сине-сером стиле админки */
+        .btn-back-container { margin-top: 25px; display: block; width: 100%; }
+        .btn-back { display: inline-block; padding: 12px 24px; background-color: #4a5568; color: white !important; text-decoration: none !important; border-radius: 4px; font-weight: bold; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; transition: background-color 0.2s; }
+        .btn-back:hover { background-color: #2d3748; }
+    </style>
+</head>
+
+
+<body>
+
+<div class="container">
+    <div class="brand-lang-switch">
+        <!-- ИСПРАВЛЕНО: Теперь Thymeleaf сам соберет ссылку, сохранив id заказа -->
+        <a th:href="@{''(lang='en', id=${order.id})}">EN</a> |
+        <a th:href="@{''(lang='ru', id=${order.id})}">RU</a>
+    </div>
+
+
+    <!-- Фирменная шапка панели администратора -->
+    <!-- Фирменная шапка панели администратора -->
+    <div class="brand-header">
+        <a th:href="@{/admin/catalog}" class="brand-logo-container">
+            <div class="brand-logo-box"><span class="logo-text">ii</span></div>
+        </a>
+
+        <div class="logo-phrase-container">
+            <div class="logo-phrase-box" th:text="#{header.logo.phrase}">LOGO-PHRASE</div>
+        </div>
+
+        <div class="header-right-controls">
+            <!-- Верхний ряд: Переключатель языков и кнопка Выхода -->
+            <div class="controls-top-row">
+                <div class="brand-lang-switch">
+                    <!-- ИСПРАВЛЕНО: Ссылки теперь динамические и не теряют id открытого заказа при смене локали -->
+                    <a th:href="@{''(lang='en', id=${order.id})}">EN</a> |
+                    <a th:href="@{''(lang='ru', id=${order.id})}">RU</a>
+                </div>
+                <a href="/logout" class="logout-link" th:text="#{header.logout}">Logout</a>
+            </div>
+
+            <!-- Нижний ряд: Приветствие и админские ссылки ОДНИМ РЯДОМ -->
+            <div class="controls-bottom-row">
+                <a th:href="@{/admin/catalog}" class="text-link" th:text="#{admin.manage.catalog}">Manage Catalog</a>
+                <a th:href="@{/admin/users}" class="text-link" th:text="#{admin.manage.users}">Manage Users</a>
+                <a th:href="@{/admin/admin-orders}" class="text-link" th:text="#{admin.manage.orders}" style="color: #ffcccc; text-decoration: underline;">Manage Orders</a>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Информационный блок о заказе -->
+    <div class="order-meta-box">
+        <h3 th:text="#{admin.order.details.title(${order.id})}">Детали заказа #7</h3>
+
+    <div class="order-info-block" style="margin-top: 15px; line-height: 1.8;">
+
+<!--        <p><strong th:text="#{admin.order.customer.id}">ID покупателя:</strong> <span th:text="${order.userId}">123</span></p>-->
+
+            <!-- СТАЛО (выведет аккуратно: 27-06-2026 18:41): -->
+            <p>
+                <strong th:text="#{admin.order.date}">Дата оформления:</strong>
+                <span th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy HH:mm')}">27-06-2026 18:41</span>
+            </p>
+
+        <p>
+            <strong th:text="#{admin.order.status}">Текущий статус:</strong>
+            <span th:text="#{ 'order.status.' + ${order.status} }" style="color: #f0ad4e; font-weight: bold;">PENDING</span>
+        </p>
+
+
+        <p><strong th:text="#{admin.order.total}">Сумма к оплате:</strong> <span th:text="'$' + ${order.totalPrice}" style="color: #28a745; font-weight: bold;">$54.49</span></p>
+
+        <!--        <div class="meta-line"><span class="meta-label">Сумма к оплате:</span> <span style="font-weight: bold; color: #28a745;" th:text="'$' + ${#numbers.formatDecimal(order.totalPrice, 1, 2)}">$114.47</span></div>-->
+        </div>
+    </div>
+
+    <h4 th:text="#{admin.order.items.header}">Состав заказа (Товары)</h4>
+
+    <!-- ИСПРАВЛЕНО: Полный переход на независимую от табличных тегов блочную модель вывода -->
+    <div class="order-items-list">
+        <!-- Заглушка, если список пуст -->
+        <div th:if="${#lists.isEmpty(order.items)}" style="text-align: center; color: #718096; padding: 15px;">
+            Список позиций в данном заказе пуст.
+        </div>
+
+        <!-- Безопасный цикл перебора блоков -->
+        <div th:each="item : ${order.items}" class="order-item-row">
+            <div class="item-name">
+                <span th:text="'(ID: ' + ${item.product.id} + ') '"></span>
+                <span th:text="#{__${'product.' + item.product.id + '.name'}__}">Product Name</span>
+            </div>
+            <div class="item-meta">
+                <!-- Количество и цена товара -->
+                <span th:text="${item.quantity} + ' x $' + ${#numbers.formatDecimal(item.product.price, 1, 2)}">1 x $0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Надежно закрепленная кнопка возврата -->
+    <div class="btn-back-container">
+        <a th:href="@{/admin/admin-orders}" class="btn-back" th:text="#{admin.order.btn.back}">&larr; Назад к списку заказов</a>
+    </div>
+</div>
+
+</body>
+</html>

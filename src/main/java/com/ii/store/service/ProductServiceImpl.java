@@ -68,4 +68,56 @@ public class ProductServiceImpl implements ProductService {
         }
         return productDao.findById(id);
     }
+
+    /**
+     * Validates and routes a product persistence request down to the JDBC data access layer.
+     * Prevents empty or null data transfers from executing raw database operations.
+     *
+     * @param product the transient product entity to be newly created, must not be null
+     */
+    @Override
+    public void save(Product product) {
+        if (product == null) {
+            logger.warn("Attempted to save a null product structure");
+            return;
+        }
+
+        logger.info("Saving new catalog product: {}", product.getName());
+        productDao.save(product);
+
+    }
+
+    /**
+     * Modifies attributes of an already stored catalog product row.
+     * Guarantees safety by checking that both the product and its identifier exist.
+     *
+     * @param product the detached product entity containing mutated fields and a valid ID
+     */
+    @Override
+    public void update(Product product) {
+        if (product == null || product.getId() == null) {
+            logger.warn("Attempted to update an invalid or unidentifiable product");
+            return;
+        }
+
+        logger.info("Updating existing product attributes for ID: {}", product.getId());
+        productDao.update(product);
+    }
+
+    /**
+     * Commands the data access layer to remove a product record based on its unique identity.
+     * Filters out unsafe, zero, or negative identity values before processing.
+     *
+     * @param id the unique primary key identifier of the product earmarked for deletion
+     */
+    @Override
+    public void deleteById(Long id) {
+        if (id == null || id <= 0) {
+            logger.warn("Invalid product ID deletion attempted: {}", id);
+            return;
+        }
+
+        logger.info("Deleting product record with ID: {}", id);
+        productDao.delete(id);
+    }
 }

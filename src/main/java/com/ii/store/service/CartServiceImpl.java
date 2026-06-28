@@ -4,12 +4,14 @@ import com.ii.store.dao.CartDao;
 import com.ii.store.model.Cart;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 /**
  * Service implementation layer managing shopping cart domain mechanics.
  * Acts as the intermediate layer between controllers and transactional data mapping.
  */
-public class CartServiceImpl implements CartService{
+@Service
+public class CartServiceImpl implements CartService {
 
     private static final Logger logger = LoggerFactory.getLogger(CartServiceImpl.class);
     private final CartDao cartDao;
@@ -31,7 +33,7 @@ public class CartServiceImpl implements CartService{
 
     @Override
     public boolean addProductToCart(Long cartId, Long productId, int quantity) {
-        if (quantity <= 0) {
+        if (quantity == 0) {
             logger.warn("Rejected addProductToCart: Quantity must be greater than zero. Received: {}", quantity);
             return false;
         }

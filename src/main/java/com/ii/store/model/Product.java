@@ -1,7 +1,5 @@
 package com.ii.store.model;
 
-import java.lang.module.ModuleDescriptor;
-
 /**
  * Domain entity representing a retail product within the "ii" clothing store.
  * Fully synchronized with the 9-table relational database design.
@@ -10,11 +8,11 @@ import java.lang.module.ModuleDescriptor;
  * @since 2026
  */
 public class Product {
-    private Long id;                  // Соответствует product_id в БД
-    private Category category;        // Объект категории вместо старых строк categoryEn/categoryRu
-    private String name;              // Соответствует name в БД
-    private String description;       // Соответствует description в БД
-    private double price;             // Цена товара
+    private Long id;
+    private Category category;
+    private String name;
+    private String description;
+    private double price;
     private int stockQuantity;
 
 

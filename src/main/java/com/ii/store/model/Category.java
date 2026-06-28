@@ -5,16 +5,14 @@ package com.ii.store.model;
  */
 public class Category {
     private Long id;
-    private String nameEn;
-    private String nameRu;
+    private String name;
 
     public Category() {
     }
 
-    public Category(final Long id, final String nameEn, final String nameRu) {
+    public Category(final Long id, final String name) {
         this.id = id;
-        this.nameEn = nameEn;
-        this.nameRu = nameRu;
+        this.name = name;
     }
 
     public Long getId() {
@@ -25,20 +23,13 @@ public class Category {
         this.id = id;
     }
 
-    public String getNameEn() {
-        return nameEn;
+    public String getName() {
+        return name;
     }
 
-    public void setNameEn(final String nameEn) {
-        this.nameEn = nameEn;
+    public void setName(final String name) {
+        this.name = name;
     }
 
-    public String getNameRu() {
-        return nameRu;
-    }
-
-    public void setNameRu(final String nameRu) {
-        this.nameRu = nameRu;
-    }
 }
 

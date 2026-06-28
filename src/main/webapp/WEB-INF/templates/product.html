@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.name} + ' - ii Store'">Product Details</title>
+
+    <style>
+        /* General layout settings */
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); min-height: 750px; }
+
+        /* Branded header block styling matching user reference design */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #3d2323; /* Dark brown background color */
+            padding: 15px 20px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Rounded ii logo container with silver-to-black gradient background */
+        .brand-logo-container { text-decoration: none; }
+        .brand-logo-box {
+            width: 75px;
+            height: 75px;
+            background: linear-gradient(135deg, #7a7a7a 0%, #1a1a1a 100%);
+            border: 2px solid #555;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-text { font-family: 'Arial Black', sans-serif; font-size: 42px; color: #e50000; letter-spacing: -2px; line-height: 1; }
+
+        /* Central white placeholder panel for the brand statement phrase */
+        .logo-phrase-container { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .logo-phrase-box {
+            background-color: #ffffff;
+            color: #000000;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 12px 0;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border-radius: 14px;
+            border: 1px solid #ccc;
+            letter-spacing: 1px;
+        }
+
+        /* Right side navigation control architecture split in two horizontal rows */
+        .header-right-controls { display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
+        .controls-top-row { display: flex; align-items: center; gap: 20px; }
+        .brand-lang-switch, .brand-lang-switch a { color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .brand-lang-switch a:hover { color: #ffcccc; }
+
+        /* Bottom rows handling text navigation links - Unified color scheme */
+        .controls-bottom-row { display: flex; align-items: center; gap: 18px; }
+        .user-welcome { color: #ffffff; font-size: 15px; font-weight: bold; margin-right: 5px; }
+        .text-link { color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; transition: color 0.2s; }
+        .text-link:hover { color: #ffcccc; text-decoration: underline; }
+
+        /* Realigned logout link style for the top row placement */
+        .logout-link { color: #ff4d4d; text-decoration: none; font-size: 14px; font-weight: bold; transition: color 0.2s; }
+        .logout-link:hover { color: #ff8080; text-decoration: underline; }
+
+        /* Main product page layout using 4 explicit functional columns - Top aligned */
+        .main-layout { display: grid; grid-template-columns: 80px 350px 1fr 200px; gap: 25px; margin-top: 0; align-items: start; }
+        .thumbs-col { display: flex; flex-direction: column; gap: 10px; margin-top: 0; }
+
+        /* Thumbnail and smaller main image placeholder graphics boxes */
+        .thumb-box { width: 70px; height: 70px; border: 1px dashed #cbd5e0; background-color: #f8f9fa; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; color: #a0aec0; margin: 0; }
+        .main-photo-box { width: 340px; height: 280px; border: 1px solid #cbd5e0; background-color: #f8f9fa; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #cbd5e0; text-align: center; font-size: 20px; margin: 0; }
+
+        /* Center description card box - Top edge perfectly aligned */
+        .desc-box { border: 1px solid #cbd5e0; border-radius: 20px; padding: 25px; position: relative; min-height: 280px; background-color: #fff; box-sizing: border-box; margin-top: 0; }
+        .price-tag { position: absolute; bottom: 20px; right: 20px; background: #e3effd; border: 1px solid #007bff; padding: 12px 30px; border-radius: 8px; font-weight: bold; color: #007bff; font-size: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        /* Right column structural container handling recommended vertical cards */
+        .recommend-col { display: flex; flex-direction: column; gap: 20px; margin-top: 0; }
+        .recommend-title { font-size: 11px; font-weight: bold; text-align: center; text-transform: uppercase; color: #718096; letter-spacing: 1px; margin: 0; padding: 0; height: 20px; line-height: 20px; }
+        .recommend-box { width: 180px; height: 160px; border: 1px solid #cbd5e0; background-color: #f8f9fa; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #cbd5e0; font-weight: bold; font-size: 18px; margin: 0; }
+
+        /* Core action addition call-to-action styling - Repositioned and stylized */
+        .btn-add-cart { background: #3d2323; color: white; border: 1px solid #333; padding: 12px; width: 100%; border-radius: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s; text-transform: uppercase; letter-spacing: 1px; font-size: 15px; text-align: center; }
+        .btn-add-cart:hover { background: #241414; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Top Branded Header -->
+    <div class="brand-header">
+
+        <!-- Left area: Branded logo container anchor frame -->
+        <a th:href="@{/catalog}" class="brand-logo-container">
+            <div class="brand-logo-box"><span class="logo-text">ii</span></div>
+        </a>
+
+        <!-- Center area: White visual layout title banner element -->
+        <div class="logo-phrase-container">
+            <div class="logo-phrase-box" th:text="#{header.logo.phrase}">LOGO-PHRASE</div>
+        </div>
+
+
+        <!-- Right area: Multi-level navigation mapping block -->
+        <div class="header-right-controls">
+
+            <!-- Upper Level: Simplified Language toggles and Logout link -->
+            <div class="controls-top-row">
+                <div class="brand-lang-switch">
+                    <a href="#" onclick="changeLanguage('en'); return false;">EN</a>
+                    |
+                    <a href="#" onclick="changeLanguage('ru'); return false;">RU</a>
+                </div>
+
+                <script>
+                    function changeLanguage(lang) {
+                        let url = new URL(window.location.href);
+                        url.searchParams.set('lang', lang);
+                        window.location.href = url.toString();
+                    }
+                </script>
+                <!-- Unified clear plain text logout anchor -->
+                <a href="/logout" class="logout-link" th:text="#{header.logout}">Logout</a>
+            </div>
+
+            <!-- Lower Level: Dynamic adaptive text navigation links block -->
+            <div class="controls-bottom-row">
+                <!-- Active user authorization session validation banner -->
+                <span th:if="${loggedInUser}">
+                <span th:if="${#locale.language == 'ru'}" th:text="'Привет, ' + ${loggedInUser} + '!'" class="user-welcome">Привет</span>
+                <span th:unless="${#locale.language == 'ru'}" th:text="'Welcome, ' + ${loggedInUser} + '!'" class="user-welcome">Welcome</span>
+            </span>
+
+                <!-- Shared base target path available to all authenticated profiles -->
+                <a href="/catalog" class="text-link" th:text="#{header.catalog}">Catalog</a>
+
+                <!-- 1. EXPLICIT CUSTOMER INTERFACE LINES: Mapped with safe contains() validation for ROLE_CUSTOMER -->
+<!--                <th:block th:if="${userRole != null && #strings.contains(userRole, 'CUSTOMER')}">-->
+                    <a href="/cart" class="text-link" th:text="#{header.cart}">My Cart</a>
+                    <a href="/orders/history" class="text-link" th:text="#{header.orders}">My Orders</a>
+                    <a href="/profile" class="text-link" th:text="#{header.profile}">My Profile</a>
+<!--                </th:block>-->
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Main Core Layout Grid for Product Entity Data Binding -->
+    <div class="main-layout">
+
+        <!-- Column 1: Miniature static thumbnail collection grids -->
+        <div class="thumbs-col">
+            <div class="thumb-box">ii<br>photo</div>
+            <div class="thumb-box">ii<br>photo</div>
+            <div class="thumb-box">ii<br>photo</div>
+            <div class="thumb-box">ii<br>photo</div>
+        </div>
+
+
+        <!-- Column 2: Large primary display image framework block -->
+        <div>
+            <div class="main-photo-box">ii CLOTHING</div>
+
+            <!-- FIXED: Correct dynamic string concatenation using pipes syntax -->
+            <h3 style="text-align: center; margin: 15px 0 0 0; font-size: 22px; color: #1a202c;"
+                th:text="#{__${'product.' + product.id + '.name'}__}">Product Name</h3>
+        </div>
+
+        <!-- Column 3: Description Card and Realigned Add to Cart Button Block -->
+        <div>
+            <div class="desc-box">
+                <div style="font-weight: bold; margin-bottom: 15px; color: #4a5568; font-size: 14px; text-transform: uppercase;">
+                    <span th:if="${#locale.language == 'ru'}">Описание товара</span>
+                    <span th:unless="${#locale.language == 'ru'}">Product Description</span>
+                </div>
+
+                <!-- FIXED: Correct dynamic description extraction based on explicit property ID keys -->
+                <p th:text="#{__${'product.' + product.id + '.desc'}__}" style="line-height: 1.6; color: #2d3748; margin: 0; font-size: 15px;">Item description details from database layer.</p>
+
+                <!-- Blue Price Tag Badge placed securely inside the description block -->
+                <div class="price-tag" th:text="'$' + ${product.price}">$0.00</div>
+            </div>
+
+            <!-- Replaced size-box with form submission pipeline perfectly matching item name level -->
+            <div style="margin-top: 25px;">
+                <form th:action="@{/cart/add}" method="POST">
+                    <input type="hidden" name="productId" th:value="${product.id}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn-add-cart" th:text="#{product.add.cart}">ADD TO CART</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Column 4: Right Vertical Recommendations Block Sidebar -->
+        <div class="recommend-col">
+            <div class="recommend-title">
+                <span th:if="${#locale.language == 'ru'}">Вам понравится</span>
+                <span th:unless="${#locale.language == 'ru'}">You can also like</span>
+            </div>
+            <div class="recommend-box">ii</div>
+            <div class="recommend-box">ii</div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

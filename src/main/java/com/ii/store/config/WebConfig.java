@@ -1,6 +1,13 @@
 package com.ii.store.config;
 
 
+import com.ii.store.controller.CheckoutController;
+import com.ii.store.service.CartService;
+import com.ii.store.service.OrderService;
+import com.ii.store.service.UserService;
+import com.ii.store.util.ConnectionPool;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;
@@ -9,11 +16,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.i18n.CookieLocaleResolver;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 import org.thymeleaf.spring5.SpringTemplateEngine;
@@ -21,7 +32,10 @@ import org.thymeleaf.spring5.templateresolver.SpringResourceTemplateResolver;
 import org.thymeleaf.spring5.view.ThymeleafViewResolver;
 
 import javax.servlet.ServletContext;
+import java.io.InputStream;
+import java.sql.Connection;
 import java.util.Locale;
+import java.util.Properties;
 
 /**
  * Main configuration class for Spring MVC, Thymeleaf template engine, i18n, and JDBC Data Source.
@@ -32,6 +46,7 @@ import java.util.Locale;
 @PropertySource("classpath:application.properties")
 public class WebConfig implements WebMvcConfigurer, InitializingBean, DisposableBean {
     private final ServletContext servletContext;
+    private static final Logger logger = LoggerFactory.getLogger(WebConfig.class);
 
     @Value("${db.driver}")
     private String dbDriver;
@@ -69,6 +84,7 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
         resolver.setSuffix(".html");
         resolver.setTemplateMode("HTML");
         resolver.setCharacterEncoding("UTF-8");
+        resolver.setCacheable(false); //++
         return resolver;
     }
 
@@ -112,15 +128,12 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
         return source;
     }
 
-    /**
-     * Configures the locale resolver strategy to store the user's selected language in the session.
-     *
-     * @return the LocaleResolver instance initialized with English as the default locale
-     */
     @Bean
     public LocaleResolver localeResolver() {
-        SessionLocaleResolver resolver = new SessionLocaleResolver();
-        resolver.setDefaultLocale(Locale.ENGLISH);
+        CookieLocaleResolver resolver = new CookieLocaleResolver();
+        resolver.setDefaultLocale(java.util.Locale.ENGLISH); // Язык по умолчанию, если ничего не выбрано
+        resolver.setCookieName("client-language");          // Имя куки для хранения языка
+        resolver.setCookieMaxAge(3600 * 24 * 30);            // Хранить куку 30 дней
         return resolver;
     }
 
@@ -137,8 +150,8 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
     }
 
     @Bean
-    public static org.springframework.context.support.PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
-        return new org.springframework.context.support.PropertySourcesPlaceholderConfigurer();
+    public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
+        return new PropertySourcesPlaceholderConfigurer();
     }
 
     /**
@@ -154,27 +167,52 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
     @Override
     public void afterPropertiesSet() throws Exception {
         // Читаем файл свойств напрямую через загрузчик классов Java
-        java.util.Properties props = new java.util.Properties();
-        try (java.io.InputStream is = getClass().getClassLoader().getResourceAsStream("application.properties")) {
+        Properties props = new Properties();
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream("application.properties")) {
             if (is == null) {
                 throw new java.io.FileNotFoundException("Файл application.properties не найден в папке resources!");
             }
             props.load(is);
         }
 
-        // Извлекаем параметры напрямую из прочитанного файла
         String driver = props.getProperty("db.driver");
         String url = props.getProperty("db.url");
         String username = props.getProperty("db.username");
         String password = props.getProperty("db.password");
         int poolSize = Integer.parseInt(props.getProperty("db.pool.size", "10"));
 
-        // Инициализируем наш кастомный пул соединений гарантированно заполненными данными
-        com.ii.store.util.ConnectionPool.init(driver, url, username, password, poolSize);
+        ConnectionPool.init(driver, url, username, password, poolSize);
+
+        Connection connection = ConnectionPool.getInstance().getConnection();
+
+        try {
+            connection.setAutoCommit(true);
+
+            ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
+
+            populator.addScript(new ClassPathResource("schema.sql"));
+            populator.addScript(new ClassPathResource("data.sql"));
+
+            populator.populate(connection);
+
+            logger.info("Database 9-table schema and test data successfully initialized automatically.");
+        } catch (Exception exc) {
+            logger.error("Failed to automatically initialize database tables", exc);
+        } finally {
+            if (connection != null) {
+                ConnectionPool.getInstance().releaseConnection(connection);
+            }
+        }
     }
 
     @Override
     public void destroy() throws Exception {
-        com.ii.store.util.ConnectionPool.getInstance().destroyPool();
+        ConnectionPool.getInstance().destroyPool();
     }
+
+    @Bean
+    public CheckoutController checkoutController(CartService cartService, UserService userService, OrderService orderService) {
+        return new CheckoutController(cartService, userService, orderService);
+    }
+
 }

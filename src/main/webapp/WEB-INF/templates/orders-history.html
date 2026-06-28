@@ -1,90 +1,197 @@
 <!DOCTYPE html>
-<html xmlns:th="http://thymeleaf.org" lang="ru">
+<html xmlns:th="http://thymeleaf.org" lang="en">
+
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ii Store — Order History</title>
-    <!-- Подключаем стили для красивого отображения -->
+    <title th:text="#{header.orders} + ' - ii Store'">My Orders</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
-        .container { max-width: 1000px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eaeaea; padding-bottom: 15px; margin-bottom: 25px; }
-        .logo { font-size: 28px; font-weight: bold; color: #4A90E2; }
-        .lang-switch a { margin-left: 10px; text-decoration: none; color: #666; font-weight: 500; }
-        .lang-switch a.active { color: #4A90E2; border-bottom: 2px solid #4A90E2; }
-        .order-card { border: 1px solid #e1e4e8; border-radius: 8px; margin-bottom: 20px; overflow: hidden; background: #fafbfc; }
-        .order-header { background: #f1f3f5; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e1e4e8; }
-        .order-body { padding: 20px; }
-        .status { padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; }
-        .status-paid { background-color: #e2f5ea; color: #10b981; }
-        .status-returned { background-color: #fde8e8; color: #f98080; }
-        .status-pending { background-color: #fef3c7; color: #d97706; }
-        .product-line { display: flex; justify-content: space-between; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed #e1e4e8; }
-        .product-line:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-        .btn-return { background-color: #f98080; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 6px; transition: 0.2s; }
-        .btn-return:hover { background-color: #e02424; }
-        .total-price { font-size: 18px; font-weight: bold; text-align: right; margin-top: 15px; color: #2d3748; }
+        /* General layout settings */
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); min-height: 600px; }
+
+        /* Branded header block styling matching product page layout */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #1a000a 40%, #52002b 100%); /* Темный с малиновым отливом */
+            padding: 15px 20px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .brand-logo-container { text-decoration: none; }
+        .brand-logo-box {
+            width: 75px;
+            height: 52px;
+            background: linear-gradient(135deg, #2b0011, #c71585); /* Малиново-черный градиент логотипа */
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+        }
+        .logo-text { font-size: 34px; font-weight: bold; color: #ffffff; letter-spacing: -2px; line-height: 1; }
+
+        .logo-phrase-container { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .logo-phrase-box {
+            background-color: #ffffff;
+            color: #1a000a;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 12px 0;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border-radius: 14px;
+            border: 1px solid #ccc;
+            letter-spacing: 1px;
+        }
+
+        .header-right-controls { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+        .controls-top-row { display: flex; align-items: center; gap: 20px; }
+        .brand-lang-switch, .brand-lang-switch a { color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .brand-lang-switch a:hover { text-decoration: underline; color: #f5c2d5; }
+
+        .controls-bottom-row { display: flex; align-items: center; gap: 18px; }
+        .user-welcome { color: #ffffff; font-size: 15px; font-weight: bold; margin-right: 5px; }
+        .text-link { color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; transition: color 0.2s; }
+        .text-link:hover { text-decoration: underline; color: #f5c2d5; }
+        .logout-link { color: #ff6666; text-decoration: none; font-size: 14px; font-weight: bold; transition: color 0.2s; }
+        .logout-link:hover { text-decoration: underline; color: #ff9999; }
+
+        /* Orders page layout settings */
+        .orders-title { font-size: 26px; font-weight: bold; margin-bottom: 25px; color: #2b0011; border-bottom: 2px solid #eef0f4; padding-bottom: 10px; }
+
+        /* Карточка заказа приведена к приятному бежевому тону корзины */
+        .order-card { background: #fbf6ee; border: 1px solid #e4d8c5; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        .order-header { display: flex; justify-content: space-between; font-weight: bold; font-size: 16px; padding-bottom: 10px; border-bottom: 1px dashed #e4d8c5; margin-bottom: 15px; color: #2b0011; }
+
+        /* Products inside order container */
+        .order-items-list { display: flex; flex-direction: column; gap: 10px; }
+        .order-item-row { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+        .item-name { font-weight: 600; color: #1a1a1a; }
+        .item-meta { color: #666666; }
+
+        /* Summary section */
+        .order-footer { display: flex; justify-content: space-between; margin-top: 15px; padding-top: 10px; border-top: 1px solid #e4d8c5; font-weight: bold; }
+        .order-total { color: #a6126d; font-size: 16px; } /* Сумма выделена благородным малиновым */
+        .order-status { color: #c71585; text-transform: uppercase; font-size: 14px; letter-spacing: 0.5px; } /* Статус в тон бренда */
     </style>
 </head>
+
+
 <body>
 
 <div class="container">
-    <!-- Шапка сайта -->
-    <div class="header">
-        <div class="logo">ii store</div>
-        <div class="lang-switch">
-            <!-- Переключатель языков (i18n) -->
-            <a href="?lang=ru" class="active">RU</a>
-            <a href="?lang=en">EN</a>
+
+    <!-- Top Branded Header (Unified Multi-Role Compliance Framework) -->
+    <div class="brand-header">
+
+        <!-- Left area: Branded logo container anchor frame -->
+        <a th:href="@{/catalog}" class="brand-logo-container">
+            <div class="brand-logo-box"><span class="logo-text">ii</span></div>
+        </a>
+
+        <!-- Center area: White visual layout title banner element -->
+        <div class="logo-phrase-container">
+            <div class="logo-phrase-box" th:text="#{header.logo.phrase}">LOGO-PHRASE</div>
+        </div>
+
+
+        <!-- Right area: Multi-level navigation mapping block -->
+        <div class="header-right-controls">
+
+            <!-- Upper Level: Simplified Language toggles and Logout link -->
+            <div class="controls-top-row">
+                <div class="brand-lang-switch">
+                    <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>
+                </div>
+                <!-- Unified clear plain text logout anchor -->
+                <a href="/logout" class="logout-link" th:text="#{header.logout}">Logout</a>
+            </div>
+
+            <!-- Lower Level: Dynamic adaptive text navigation links block -->
+            <div class="controls-bottom-row">
+                <!-- Active user authorization session validation banner -->
+                <span th:if="${loggedInUser}">
+                    <span th:if="${#locale.language == 'ru'}" th:text="'Привет, ' + ${loggedInUser} + '!'" class="user-welcome">Привет</span>
+                    <span th:unless="${#locale.language == 'ru'}" th:text="'Welcome, ' + ${loggedInUser} + '!'" class="user-welcome">Welcome</span>
+                </span>
+
+                <!-- Shared base target path available to all authenticated profiles -->
+                <a href="/catalog" class="text-link" th:text="#{header.catalog}">Catalog</a>
+
+                <!-- 1. EXPLICIT CUSTOMER INTERFACE LINES: Mapped with safe contains() validation for ROLE_CUSTOMER -->
+                <th:block th:if="${userRole != null && #strings.contains(userRole, 'CUSTOMER')}">
+                    <a href="/cart" class="text-link" th:text="#{header.cart}">My Cart</a>
+                    <a href="/orders/history" class="text-link" th:text="#{header.orders}">My Orders</a>
+                    <a href="/profile" class="text-link" th:text="#{header.profile}">My Profile</a>
+                </th:block>
+
+                <!-- 2. EXPLICIT ADMINISTRATOR INTERFACE LINES: Mapped with safe contains() validation for ROLE_ADMIN -->
+                <th:block th:if="${userRole != null && #strings.contains(userRole, 'ADMIN')}">
+                    <a href="/admin/users" class="text-link" th:text="#{admin.manage.users}">Manage Users</a>
+                    <a href="/admin/catalog" class="text-link" th:text="#{admin.manage.catalog}">Manage Catalog</a>
+                    <a href="/admin/orders" class="text-link" th:text="#{admin.manage.orders}">Manage Orders</a>
+                </th:block>
+            </div>
+
         </div>
     </div>
 
-    <h2>История заказов / Order History</h2>
+    <!-- Main Orders Context Area -->
+    <h2 class="orders-title" th:text="#{header.orders}">My Orders</h2>
 
-    <!-- Карточка заказа 1 (Пример оплаченного заказа с кнопкой возврата) -->
-    <div class="order-card">
+    <!-- Dynamic iteration map bound to active user orders history -->
+    <!-- Находим блок цикла по заказам и меняем поля на актуальные -->
+    <div th:each="order : ${orders}" class="order-card">
+
         <div class="order-header">
             <div>
-                <strong>Заказ #2026-01</strong> <span style="color: #777; margin-left: 15px;">22.06.2026</span>
+                <span th:if="${#locale.language == 'ru'}" th:text="'Заказ №' + ${order.id}">Заказ №0</span>
+                <span th:unless="${#locale.language == 'ru'}" th:text="'Order #' + ${order.id}">Order #0</span>
             </div>
-            <span class="status status-paid">ОПЛАЧЕН / PAID</span>
+            <!-- ИСПРАВЛЕНО: заменено orderDate на createdAt -->
+            <div th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy HH:mm')}">01-01-2026 00:00</div>
         </div>
-        <div class="order-body">
-            <div class="product-line">
-                <span>Смартфон II-Phone 1 (x1)</span>
-                <strong>$799.99</strong>
-            </div>
-            <div class="product-line">
-                <span>Беспроводные наушники II-Pods (x2)</span>
-                <strong>$299.00</strong>
-            </div>
-            <div class="total-price">Итого: $1098.99</div>
 
-            <!-- Форма возврата товара, которую требовал ревьюер -->
-            <div style="text-align: right; margin-top: 15px;">
-                <form action="/orders/return" method="POST" onsubmit="return confirm('Вы уверены, что хотите сделать возврат?');">
-                    <input type="hidden" name="orderId" value="1">
-                    <button type="submit" class="btn-return">Сделать возврат / Request Return</button>
-                </form>
+        <!-- Вложенный список товаров текущего заказа -->
+        <div class="order-items-list">
+            <!-- ИСПРАВЛЕНО: заменено order.orderItems на order.items -->
+            <div th:each="item : ${order.items}" class="order-item-row">
+                <div class="item-name" th:text="#{__${'product.' + item.product.id + '.name'}__}">Product Name</div>
+                <div class="item-meta">
+                    <span th:text="${item.quantity} + ' x $' + ${item.product.price}">1 x $0.00</span>
+                </div>
             </div>
         </div>
+
+        <div class="order-footer">
+            <div class="order-status">
+                <span th:text="#{order.status.__${order.status}__}">Статус</span>
+            </div>
+
+            <div class="order-total">
+                <span th:if="${#locale.language == 'ru'}" th:text="'Итого: $' + ${order.totalPrice}">Итого: $0.00</span>
+                <span th:unless="${#locale.language == 'ru'}" th:text="'Total: $' + ${order.totalPrice}">Total: $0.00</span>
+            </div>
+        </div>
+
     </div>
 
-    <!-- Карточка заказа 2 (Пример уже возвращенного заказа) -->
-    <div class="order-card">
-        <div class="order-header">
-            <div>
-                <strong>Заказ #2026-02</strong> <span style="color: #777; margin-left: 15px;">15.05.2026</span>
-            </div>
-            <span class="status status-returned">ВОЗВРАЩЕН / RETURNED</span>
-        </div>
-        <div class="order-body">
-            <div class="product-line">
-                <span>Механическая клавиатура ii-Click (x1)</span>
-                <strong>$89.00</strong>
-            </div>
-            <div class="total-price">Итого: $89.00</div>
-        </div>
+    <!-- Empty History Fallback Alert Box -->
+    <div th:if="${#lists.isEmpty(orders)}" style="text-align: center; padding: 40px; color: #a0aec0; font-size: 18px; font-weight: bold;">
+        <span th:if="${#locale.language == 'ru'}">У вас пока нет заказов</span>
+        <span th:unless="${#locale.language == 'ru'}">You have no orders yet</span>
     </div>
 
 </div>

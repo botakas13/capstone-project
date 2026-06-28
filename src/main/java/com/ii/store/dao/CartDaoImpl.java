@@ -81,8 +81,7 @@ public class CartDaoImpl implements CartDao {
                         while (rs.next()) {
                             Category category = new Category(
                                     rs.getLong("category_id"),
-                                    rs.getString("category_name"),
-                                    null
+                                    rs.getString("category_name")
                             );
 
                             Product product = new Product.Builder()
@@ -120,44 +119,62 @@ public class CartDaoImpl implements CartDao {
     public boolean addItemToCart(final Long cartId, Long productId, int quantity) {
         String checkSql = "SELECT cart_item_id, quantity FROM cart_items WHERE cart_id = ? AND product_id = ?";
         String updateSql = "UPDATE cart_items SET quantity = ? WHERE cart_item_id = ?";
+        String deleteSql = "DELETE FROM cart_items WHERE cart_item_id = ?";
         String insertSql = "INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)";
 
         Connection connection = ConnectionPool.getInstance().getConnection();
-
+        boolean isOperationSuccessful = false;
         try {
+            connection.setAutoCommit(false);
+
             try (PreparedStatement checkStmt = connection.prepareStatement(checkSql)) {
                 checkStmt.setLong(1, cartId);
                 checkStmt.setLong(2, productId);
+
                 try (ResultSet rs = checkStmt.executeQuery()) {
                     if (rs.next()) {
                         Long cartItemId = rs.getLong("cart_item_id");
                         int currentQty = rs.getInt("quantity");
+                        int newQuantity = currentQty + quantity;
 
-                        try (PreparedStatement updateStmt = connection.prepareStatement(updateSql)) {
-                            updateStmt.setInt(1, currentQty + quantity);
-                            updateStmt.setLong(2, cartItemId);
-                            return updateStmt.executeUpdate() > 0;
+                        if (newQuantity <= 0) {
+                            try (PreparedStatement deleteStmt = connection.prepareStatement(deleteSql)) {
+                                deleteStmt.setLong(1, cartItemId);
+                                isOperationSuccessful = deleteStmt.executeUpdate() > 0;
+                            }
+                        } else {
+
+                            try (PreparedStatement updateStmt = connection.prepareStatement(updateSql)) {
+                                updateStmt.setInt(1, currentQty + quantity);
+                                updateStmt.setLong(2, cartItemId);
+                                isOperationSuccessful = updateStmt.executeUpdate() > 0;
+                            }
+                        }
+                    } else if (quantity > 0) {
+                        try (PreparedStatement insertStmt = connection.prepareStatement(insertSql)) {
+                            insertStmt.setLong(1, cartId);
+                            insertStmt.setLong(2, productId);
+                            insertStmt.setInt(3, quantity);
+                            isOperationSuccessful = insertStmt.executeUpdate() > 0;
                         }
                     }
                 }
             }
-
-            try (PreparedStatement insertStmt = connection.prepareStatement(insertSql)) {
-                insertStmt.setLong(1, cartId);
-                insertStmt.setLong(2, productId);
-                insertStmt.setInt(3, quantity);
-
-                return insertStmt.executeUpdate() > 0;
-            }
+            connection.commit();
         } catch (SQLException exc) {
+            try {
+                connection.rollback();
+            } catch (SQLException rlbExc) {
+                logger.error("Transaction recovery rollback execution failed", rlbExc);
+            }
             logger.error("Failed to add product ID {} to database cart table ID {}", productId, cartId, exc);
-
-            return false;
+            isOperationSuccessful = false;
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
             }
         }
+        return isOperationSuccessful;
     }
 
     @Override

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{brand.name} + ' - Checkout'">ii Clothing - Checkout</title>
+    <style>
+        /* Общие настройки разметки */
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            min-height: 600px;
+        }
+
+        /* Шапка бренда в темном стиле с глубоким малиновым оттенком */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #1a000a 40%, #52002b 100%);
+            padding: 15px 20px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .brand-logo-container { text-decoration: none; }
+        .brand-logo-box {
+            width: 75px;
+            height: 52px;
+            background: linear-gradient(135deg, #2b0011, #c71585);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+        }
+        .logo-text {
+            font-size: 34px;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: -2px;
+            line-height: 1;
+        }
+
+        .logo-phrase-container { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .logo-phrase-box {
+            background-color: #ffffff;
+            color: #1a000a;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 12px 0;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border-radius: 14px;
+            border: 1px solid #ccc;
+            letter-spacing: 1px;
+        }
+
+        .header-right-controls { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+        .controls-top-row { display: flex; align-items: center; gap: 20px; }
+        .brand-lang-switch, .brand-lang-switch a { color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .brand-lang-switch a:hover { text-decoration: underline; color: #f5c2d5; }
+
+        .controls-bottom-row { display: flex; align-items: center; gap: 18px; }
+        .user-welcome { color: #ffffff; font-size: 15px; font-weight: bold; margin-right: 5px; }
+
+        .text-link { color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; transition: color 0.2s; }
+        .text-link:hover { text-decoration: underline; color: #f5c2d5; }
+
+        .logout-link { color: #ff6666; text-decoration: none; font-size: 14px; font-weight: bold; transition: color 0.2s; }
+        .logout-link:hover { text-decoration: underline; color: #ff9999; }
+
+        /* Разметка сетки оформления заказа (Форма слева, Корзина справа) */
+        .checkout-title { font-size: 26px; font-weight: bold; margin-bottom: 25px; color: #2b0011; border-bottom: 2px solid #eef0f4; padding-bottom: 10px; }
+
+        .checkout-grid {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+            margin-top: 20px;
+        }
+
+        .form-section {
+            flex: 1;
+            background: #ffffff;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2b0011;
+            margin-bottom: 18px;
+        }
+
+        /* Стили полей ввода */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #a6126d; /* Яркие подписи над полями */
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            font-size: 15px;
+            color: #333333;
+            transition: all 0.2s;
+        }
+        .form-control:focus {
+            border-color: #c71585;
+            box-shadow: 0 0 5px rgba(199, 21, 133, 0.2);
+            outline: none;
+        }
+        .form-control::placeholder {
+            color: #bbbbbb;
+        }
+
+        /* Сетка для срока действия карты и CVV */
+        .card-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Правая колонка: Просмотр заказа */
+        .review-box {
+            width: 380px;
+            background-color: #fbf6ee; /* Приятная нежная бежевая подложка */
+            border: 1px solid #e4d8c5;
+            border-radius: 8px;
+            padding: 25px;
+        }
+        .review-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e4d8c5;
+            font-size: 15px;
+            color: #1a000a;
+        }
+
+        /* Кнопка оплаты (как в логине) */
+        .btn-pay {
+            width: 100%;
+            background: linear-gradient(135deg, #1a000a 30%, #a6126d 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 15px;
+            transition: opacity 0.2s;
+        }
+        .btn-pay:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+
+
+<body>
+
+<div class="container">
+
+    <!-- Top Branded Header (Memorized exact layout) -->
+    <div class="brand-header">
+
+        <!-- Left area: Branded logo container anchor frame -->
+        <a th:href="@{/catalog}" class="brand-logo-container">
+            <div class="brand-logo-box"><span class="logo-text">ii</span></div>
+        </a>
+
+        <!-- Center area: White visual layout title banner element -->
+        <div class="logo-phrase-container">
+            <div class="logo-phrase-box" th:text="#{header.logo.phrase}">LOGO-PHRASE</div>
+        </div>
+
+        <!-- Right area: Multi-level navigation mapping block -->
+        <div class="header-right-controls">
+
+            <!-- Upper Level: Simplified Language toggles and Logout link -->
+            <div class="controls-top-row">
+                <div class="brand-lang-switch">
+                    <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>
+                </div>
+                <!-- Unified clear plain text logout anchor -->
+                <a href="/logout" class="logout-link" th:text="#{header.logout}">Logout</a>
+            </div>
+
+            <!-- Lower Level: Dynamic adaptive text navigation links block -->
+            <div class="controls-bottom-row">
+                <!-- Active user authorization session validation banner -->
+                <span th:if="${loggedInUser}">
+                    <span th:if="${#locale.language == 'ru'}" th:text="'Привет, ' + ${loggedInUser} + '!'" class="user-welcome">Привет</span>
+                    <span th:unless="${#locale.language == 'ru'}" th:text="'Welcome, ' + ${loggedInUser} + '!'" class="user-welcome">Welcome</span>
+                </span>
+
+                <!-- Shared base target path available to all authenticated profiles -->
+                <a href="/catalog" class="text-link" th:text="#{header.catalog}">Catalog</a>
+
+                <!-- 1. EXPLICIT CUSTOMER INTERFACE LINES: Mapped with safe contains() validation for ROLE_CUSTOMER -->
+                <th:block th:if="${userRole != null && #strings.contains(userRole, 'CUSTOMER')}">
+                    <a href="/cart" class="text-link" th:text="#{header.cart}">My Cart</a>
+                    <a href="/orders/history" class="text-link" th:text="#{header.orders}">My Orders</a>
+                    <a href="/profile" class="text-link" th:text="#{header.profile}">My Profile</a>
+                </th:block>
+
+                <!-- 2. EXPLICIT ADMINISTRATOR INTERFACE LINES: Mapped with safe contains() validation for ROLE_ADMIN -->
+                <th:block th:if="${userRole != null && #strings.contains(userRole, 'ADMIN')}">
+                    <a href="/admin/users" class="text-link" th:text="#{admin.manage.users}">Manage Users</a>
+                    <a href="/admin/catalog" class="text-link" th:text="#{admin.manage.catalog}">Manage Catalog</a>
+                    <a href="/admin/orders" class="text-link" th:text="#{admin.manage.orders}">Manage Orders</a>
+                </th:block>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Заголовок страницы -->
+    <h2 class="checkout-title">
+        <span th:if="${#locale.language == 'ru'}">Оформление заказа</span>
+        <span th:unless="${#locale.language == 'ru'}">Checkout</span>
+    </h2>
+
+    <div class="checkout-grid">
+
+        <!-- Left Side: Shipping Address and Empty Card Form Inputs -->
+        <div class="form-section">
+            <!-- Submit triggers code overlay and schedules automated execution redirects -->
+            <form th:action="@{/checkout/submit}" method="POST">
+
+                <div class="section-title">
+                    <span th:if="${#locale.language == 'ru'}">Адрес доставки</span>
+                    <span th:unless="${#locale.language == 'ru'}">Shipping Address</span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <span th:if="${#locale.language == 'ru'}">Город</span>
+                        <span th:unless="${#locale.language == 'ru'}">City</span>
+                    </label>
+                    <input type="text" name="city" required class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <span th:if="${#locale.language == 'ru'}">Улица</span>
+                        <span th:unless="${#locale.language == 'ru'}">Street</span>
+                    </label>
+                    <input type="text" name="street" required class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <span th:if="${#locale.language == 'ru'}">Дом / Строение</span>
+                        <span th:unless="${#locale.language == 'ru'}">Building</span>
+                    </label>
+                    <input type="text" name="building" required class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <span th:if="${#locale.language == 'ru'}">Номер телефона</span>
+                        <span th:unless="${#locale.language == 'ru'}">Phone Number</span>
+                    </label>
+                    <input type="tel" name="phone" required class="form-control">
+                </div>
+
+                <!-- ADDED: Immersive mock card credentials interface entries -->
+                <div class="section-title" style="margin-top: 30px; border-top: 1px dashed #e4d8c5; padding-top: 20px;">
+                    <span th:if="${#locale.language == 'ru'}">Способ оплаты</span>
+                    <span th:unless="${#locale.language == 'ru'}">Payment Method</span>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <span th:if="${#locale.language == 'ru'}">Номер карты</span>
+                        <span th:unless="${#locale.language == 'ru'}">Card Number</span>
+                    </label>
+                    <input type="text" maxlength="19" required class="form-control" placeholder="0000 0000 0000 0000">
+                </div>
+
+                <div class="card-details-grid">
+                    <div class="form-group">
+                        <label>
+                            <span th:if="${#locale.language == 'ru'}">Срок действия</span>
+                            <span th:unless="${#locale.language == 'ru'}">Expiry Date</span>
+                        </label>
+                        <input type="text" maxlength="5" required class="form-control" placeholder="MM/YY">
+                    </div>
+                    <div class="form-group">
+                        <label>CVV / CVC</label>
+                        <input type="password" maxlength="3" required class="form-control" placeholder="***">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-pay" style="margin-top: 25px;">
+                    <span th:if="${#locale.language == 'ru'}">Оплатить заказ</span>
+                    <span th:unless="${#locale.language == 'ru'}">Pay Now</span>
+                </button>
+            </form>
+
+        </div>
+
+        <!-- Right Side: Order Review Summary Box Sidebar -->
+        <div class="review-box">
+            <div class="section-title">
+                <span th:if="${#locale.language == 'ru'}">Ваш заказ</span>
+                <span th:unless="${#locale.language == 'ru'}">Order Summary</span>
+            </div>
+
+            <div th:each="item : ${cartItems}" class="review-item">
+                <div>
+                    <!-- Dynamic localization names extraction by direct implicit ID matching logic -->
+                    <span th:text="#{__${'product.' + item.product.id + '.name'}__}" style="font-weight: bold;">Item Name</span>
+                    <span th:text="' x' + ${item.quantity}" style="color: #a6126d; font-size: 13px;">x1</span>
+                </div>
+<!--                <div th:text="'$' + ${item.product.price * item.quantity}">$0.00</div>-->
+                <div th:text="'$' + ${#numbers.formatDecimal(item.product.price * item.quantity, 1, 2)}">$0.00</div>
+            </div>
+
+            <div style="border-top: 2px dashed #e4d8c5; margin-top: 20px; padding-top: 15px; display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; color: #2b0011;">
+                <span th:if="${#locale.language == 'ru'}">Итого к оплате:</span>
+                <span th:unless="${#locale.language == 'ru'}">Total to Pay:</span>
+                <span th:text="'$' + ${#numbers.formatDecimal(cartTotal, 1, 2)}">$0.00</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
+

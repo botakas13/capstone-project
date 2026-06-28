@@ -19,7 +19,8 @@ public class Order {
     private Long deliveryAddressId;
     private double totalPrice;
     private Long paymentId;
-    private List<OrderItem> items;
+    private List<OrderItem> items = new ArrayList<>();
+    ;
 
     public Order() {
     }
@@ -59,8 +60,16 @@ public class Order {
         return totalPrice;
     }
 
+    public void setTotalPrice(double totalPrice) {
+        this.totalPrice = totalPrice;
+    }
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
     public List<OrderItem> getItems() {
@@ -123,7 +132,7 @@ public class Order {
             return this;
         }
 
-        public Builder paymentId(Long paymentId) {
+        public Builder paymentId(final Long paymentId) {
             this.paymentId = paymentId;
             return this;
         }
@@ -132,7 +141,6 @@ public class Order {
             this.items = items;
             return this;
         }
-
 
         public Order build() {
             return new Order(this);

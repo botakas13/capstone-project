@@ -79,6 +79,8 @@ public class OrderController {
 
         model.addAttribute("orders", historyList);
 
+        model.addAttribute("loggedInUser", principal.getName());
+        model.addAttribute("userRole", currentUser.getRole().name());
         return "orders-history";
     }
 

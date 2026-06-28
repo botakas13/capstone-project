@@ -1,120 +1,198 @@
 <!DOCTYPE html>
 <html xmlns:th="http://thymeleaf.org" lang="en">
+
+
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ii Store — Shopping Cart</title>
+    <title th:text="#{header.cart} + ' - ii Store'">Shopping Cart</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
-        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eaeaea; padding-bottom: 15px; margin-bottom: 25px; }
-        .logo { font-size: 28px; font-weight: bold; color: #4A90E2; text-decoration: none; }
-        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eaeaea; }
-        .item-details { flex-grow: 1; margin-left: 20px; }
-        .item-name { font-size: 18px; font-weight: 600; }
-        .item-price { color: #666; margin-top: 5px; }
-        .quantity-controls { display: flex; align-items: center; }
-        .btn-qty { background: #e1e4e8; border: none; padding: 5px 10px; font-size: 16px; cursor: pointer; border-radius: 4px; }
-        .qty-value { margin: 0 10px; font-weight: bold; }
-        .btn-delete { background: none; border: none; color: #f98080; cursor: pointer; font-weight: bold; margin-left: 20px; }
-        .btn-delete:hover { color: #e02424; }
-        .checkout-section { margin-top: 30px; background: #fafbfc; padding: 25px; border-radius: 8px; border: 1px solid #e1e4e8; }
-        .total-row { display: flex; justify-content: space-between; font-size: 20px; font-weight: bold; margin-bottom: 20px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; color: #4a5568; }
-        .form-input { width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
-        .form-input:focus { border-color: #4A90E2; outline: none; }
-        .btn-checkout { background-color: #4A90E2; color: white; border: none; width: 100%; padding: 12px; border-radius: 6px; font-size: 18px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        .btn-checkout:hover { background-color: #357ABD; }
-        .error-msg { color: #e02424; background: #fde8e8; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 14px; display: none; }
+        /* General layout settings */
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); min-height: 600px; }
+
+        /* Branded header block styling matching product page layout */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #1a000a 40%, #52002b 100%); /* Темный с малиновым отливом */
+            padding: 15px 20px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .brand-logo-container { text-decoration: none; }
+        .brand-logo-box {
+            width: 75px;
+            height: 75px;
+            background: linear-gradient(135deg, #2b0011, #c71585); /* Малиново-черный градиент логотипа */
+            border: 2px solid #555;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-text { font-family: 'Arial Black', sans-serif; font-size: 42px; color: #ffffff; letter-spacing: -2px; line-height: 1; }
+
+        .logo-phrase-container { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .logo-phrase-box {
+            background-color: #ffffff;
+            color: #000000;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 12px 0;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border-radius: 14px;
+            border: 1px solid #ccc;
+            letter-spacing: 1px;
+        }
+
+        .header-right-controls { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+        .controls-top-row { display: flex; align-items: center; gap: 20px; }
+        .brand-lang-switch, .brand-lang-switch a { color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .brand-lang-switch a:hover { color: #ffcccc; }
+
+        .controls-bottom-row { display: flex; align-items: center; gap: 18px; }
+        .user-welcome { color: #ffffff; font-size: 15px; font-weight: bold; margin-right: 5px; }
+        .text-link { color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; transition: color 0.2s; }
+        .text-link:hover { color: #ffcccc; text-decoration: underline; }
+        .logout-link { color: #ff6666; text-decoration: none; font-size: 14px; font-weight: bold; transition: color 0.2s; }
+        .logout-link:hover { color: #ff9999; text-decoration: underline; }
+
+        /* Cart page layout settings */
+        .cart-title { font-size: 26px; font-weight: bold; margin-bottom: 25px; color: #2b0011; border-bottom: 2px solid #eaeaea; padding-bottom: 10px; }
+        .cart-item-row { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #eaeaea; }
+        .item-info { display: flex; flex-direction: column; gap: 5px; }
+        .item-name { font-size: 18px; font-weight: bold; color: #1a1a1a; }
+        .item-price { font-size: 16px; color: #a6126d; font-weight: 600; }
+
+        /* Quantity modifiers framework */
+        .quantity-controls { display: flex; align-items: center; gap: 5px; background: #fbf6ee; padding: 5px; border-radius: 6px; border: 1px solid #e4d8c5; }
+        .btn-qty { background: #e4d8c5; color: #1a000a; border: none; padding: 4px 10px; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 16px; }
+        .btn-qty:hover { background: #cbd5e0; }
+        .qty-val { font-size: 16px; font-weight: bold; min-width: 25px; text-align: center; }
+
+        /* Action buttons layout */
+        .cart-footer { display: flex; justify-content: flex-end; margin-top: 40px; }
+        .btn-checkout { background: linear-gradient(135deg, #1a000a 30%, #a6126d 100%); color: white; border: none; padding: 15px 40px; border-radius: 4px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 16px; transition: opacity 0.2s; }
+        .btn-checkout:hover { opacity: 0.9; }
     </style>
 </head>
+
+
 <body>
 
 <div class="container">
-    <!-- Шапка сайта -->
-    <div class="header">
-        <a href="/catalog" class="logo">ii store</a>
-        <div style="color: #666; font-weight: 500;">Shopping Cart</div>
-    </div>
 
-    <h2>Your Shopping Cart / Ваша Корзина</h2>
+    <!-- Top Branded Header (Unified Multi-Role Compliance Framework) -->
+    <div class="brand-header">
 
-    <!-- Содержимое корзины (Список товаров из таблицы cart_items) -->
-    <div class="cart-item">
-        <div class="item-details">
-            <div class="item-name">Smartphone II-Phone 1</div>
-            <div class="item-price">$799.99</div>
-        </div>
-        <div class="quantity-controls">
-            <button class="btn-qty">-</button>
-            <span class="qty-value">1</span>
-            <button class="btn-qty">+</button>
-        </div>
-        <button class="btn-delete">Delete</button>
-    </div>
+        <!-- Left area: Branded logo container anchor frame -->
+        <a th:href="@{/catalog}" class="brand-logo-container">
+            <div class="brand-logo-box"><span class="logo-text">ii</span></div>
+        </a>
 
-    <div class="cart-item">
-        <div class="item-details">
-            <div class="item-name">Wireless Headphones II-Pods</div>
-            <div class="item-price">$149.50</div>
-        </div>
-        <div class="quantity-controls">
-            <button class="btn-qty">-</button>
-            <span class="qty-value">2</span>
-            <button class="btn-qty">+</button>
-        </div>
-        <button class="btn-delete">Delete</button>
-    </div>
-
-    <!-- Секция оформления заказа и симуляции оплаты картой -->
-    <div class="checkout-section">
-        <div class="total-row">
-            <span>Total Price / Итого:</span>
-            <span>$1098.99</span>
+        <!-- Center area: White visual layout title banner element -->
+        <div class="logo-phrase-container">
+            <div class="logo-phrase-box" th:text="#{header.logo.phrase}">LOGO-PHRASE</div>
         </div>
 
-        <!-- Блок для вывода ошибок валидации карты -->
-        <div id="errorBox" class="error-msg"></div>
+        <!-- Right area: Multi-level navigation mapping block -->
+        <div class="header-right-controls">
 
-        <form action="/orders/checkout" method="POST" onsubmit="return validateCard()">
-            <!-- Ввод адреса доставки -->
-            <div class="form-group">
-                <label th:text="#{cart.delivery.address}">Delivery Address / Адрес доставки</label>
-                <input type="text" class="form-input" placeholder="City, Street, Building, Appt" required>
+            <!-- Upper Level: Simplified Language toggles and Logout link -->
+            <div class="controls-top-row">
+                <div class="brand-lang-switch">
+                    <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>
+                </div>
+                <!-- Unified clear plain text logout anchor -->
+                <a href="/logout" class="logout-link" th:text="#{header.logout}">Logout</a>
             </div>
 
-            <!-- КРИТИЧЕСКОЕ ТРЕБОВАНИЕ РЕВЬЮЕРА: Ввод и валидация 16-значной карты -->
-            <div class="form-group">
-                <label th:text="#{cart.card.number}">Credit Card Number / Номер кредитной карты</label>
-                <input type="text" id="cardInput" name="cardNumber" class="form-input" placeholder="1234567812345678" maxlength="16" required>
+            <!-- Lower Level: Dynamic adaptive text navigation links block -->
+            <div class="controls-bottom-row">
+                <!-- Active user authorization session validation banner -->
+                <span th:if="${loggedInUser}">
+                <span th:if="${#locale.language == 'ru'}" th:text="'Привет, ' + ${loggedInUser} + '!'" class="user-welcome">Привет</span>
+                <span th:unless="${#locale.language == 'ru'}" th:text="'Welcome, ' + ${loggedInUser} + '!'" class="user-welcome">Welcome</span>
+            </span>
+
+                <!-- Shared base target path available to all authenticated profiles -->
+                <a href="/catalog" class="text-link" th:text="#{header.catalog}">Catalog</a>
+
+                <!-- 1. EXPLICIT CUSTOMER INTERFACE LINES: Mapped with safe contains() validation for ROLE_CUSTOMER -->
+                <th:block th:if="${userRole != null && #strings.contains(userRole, 'CUSTOMER')}">
+                    <a href="/cart" class="text-link" th:text="#{header.cart}">My Cart</a>
+                    <a href="/orders/history" class="text-link" th:text="#{header.orders}">My Orders</a>
+                    <a href="/profile" class="text-link" th:text="#{header.profile}">My Profile</a>
+                </th:block>
             </div>
 
-            <button type="submit" class="btn-checkout">Pay and Place Order / Оплатить и оформить</button>
+        </div>
+    </div>
+
+
+
+    <!-- Main Cart Context Area -->
+    <!-- Main Cart Context Area - Simplified Dynamic Header -->
+    <h2 class="cart-title" th:text="#{cart.title}">Cart</h2>
+
+
+    <!-- Dynamic iteration map bound to active user cart items -->
+    <div th:each="item : ${cartItems}" class="cart-item-row">
+        <div class="item-info">
+            <!-- Dynamic dynamic product naming mapping matching product file logic -->
+            <div class="item-name" th:text="#{__${'product.' + item.product.id + '.name'}__}">Product Name</div>
+            <div class="item-price" th:text="'$' + ${item.product.price}">$0.00</div>
+        </div>
+
+        <!-- Interactive modifiers sending quantities changes straight to database layers -->
+        <div class="quantity-controls">
+            <!-- Decrement form button -->
+            <form th:action="@{/cart/update}" method="POST" style="display:inline;">
+                <input type="hidden" name="productId" th:value="${item.product.id}">
+                <input type="hidden" name="action" value="decrease">
+                <button type="submit" class="btn-qty">-</button>
+            </form>
+
+            <span class="qty-val" th:text="${item.quantity}">1</span>
+
+            <!-- Increment form button -->
+            <!-- Нажмите на ПЛЮС в корзине: отправляем скрытый маркер, что мы пришли из КОРЗИНЫ -->
+            <form th:action="@{/cart/add}" method="POST" style="display:inline;">
+                <input type="hidden" name="productId" th:value="${item.product.id}">
+                <input type="hidden" name="quantity" value="1">
+                <!-- ИСПРАВЛЕНО: Маркер, сообщающий бэкенду, откуда пришел клик -->
+                <input type="hidden" name="fromPage" value="cart">
+                <button type="submit" class="btn-qty">+</button>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Empty State Fallback Alert Box -->
+    <div th:if="${#lists.isEmpty(cartItems)}" style="text-align: center; padding: 40px; color: #a0aec0; font-size: 18px; font-weight: bold;">
+        <span th:if="${#locale.language == 'ru'}">Ваша корзина пуста</span>
+        <span th:unless="${#locale.language == 'ru'}">Your cart is empty</span>
+    </div>
+
+    <!-- Footer containing Proceed to Checkout operations pipeline execution anchors -->
+    <div class="cart-footer" th:if="${!#lists.isEmpty(cartItems)}">
+        <form th:action="@{/checkout}" method="GET">
+            <button type="submit" class="btn-checkout">
+                <span th:if="${#locale.language == 'ru'}">Перейти к оформлению</span>
+                <span th:unless="${#locale.language == 'ru'}">Proceed to Checkout</span>
+            </button>
         </form>
     </div>
+
 </div>
-
-<!-- JS Валидация на стороне клиента, чтобы в браузерной версии всё работало без ошибок -->
-<script>
-    function validateCard() {
-        const cardInput = document.getElementById('cardInput').value;
-        const errorBox = document.getElementById('errorBox');
-
-        // Регулярное выражение проверяет, что введено строго 16 цифр
-        const cardPattern = /^\d{16}$/;
-
-        if (!cardPattern.test(cardInput)) {
-            errorBox.textContent = "Error: Card number must be exactly 16 digits! / Ошибка: Номер карты должен содержать строго 16 цифр!";
-            errorBox.style.display = "block";
-            return false; // Отменяет отправку формы
-        }
-
-        errorBox.style.display = "none";
-        alert("Payment successful! Processing order... / Оплата успешна! Оформляем заказ...");
-        return true;
-    }
-</script>
 
 </body>
 </html>

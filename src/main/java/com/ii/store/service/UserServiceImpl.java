@@ -1,6 +1,7 @@
 package com.ii.store.service;
 
 import com.ii.store.dao.UserDao;
+import com.ii.store.model.Role;
 import com.ii.store.model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,6 +51,14 @@ public class UserServiceImpl implements UserService {
 
         String securePasswordHash = passwordEncoder.encode(user.getPassword());
         user.setPassword(securePasswordHash);
+
+        if (user.getRole() == null) { //++
+            user.setRole(Role.CUSTOMER);
+        }
+
+        if (user.getLanguage() == null) {
+            user.setLanguage("en");
+        }
 
         user.setActive(true);
 

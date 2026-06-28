@@ -48,4 +48,13 @@ public interface OrderDao {
      * @return true if the status was successfully updated, false otherwise
      */
     boolean updateStatus(final Long orderId, final String status); // Для ВОЗВРАТА и оплаты
-}
+
+    /**
+     * Extracts dense historical purchase logs matching the active customer credentials.
+     * Maps fields directly into core Order and nested OrderItem entity domains via JDBC.
+     *
+     * @param userId the target customer account primary identity reference
+     * @return a structured list containing full order headers and item rows lines
+     */
+    public List<Order> fetchCustomerOrderHistory(final Long userId);
+    }

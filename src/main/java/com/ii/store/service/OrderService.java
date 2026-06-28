@@ -50,4 +50,23 @@ public interface OrderService {
      * @return a list of all orders
      */
     List<Order> getAllGlobalOrders();
+
+    /**
+     * Executes the absolute atomic manual transaction pipeline to process customer checkout data.
+     * Inserts address tuples, spins mock payment keys, transfers cart records into historical logs,
+     * adjusts warehouses inventory metrics, and flushes volatile shopping spaces safely.
+     *
+     * @param userId   the primary identifier of the purchasing user profile
+     * @param cartId   the volatile shopping session cart identifier
+     * @param phone    the delivery destination phone string boundary parameters
+     * @param city     the target delivery city metadata
+     * @param street   the target delivery street parameters
+     * @param building the target physical building coordinates
+     * @param totalSum the accumulated total price of the purchase context
+     * @return true if the full nested cascade of relational operations commits successfully without standard failures
+     */
+    public boolean processOrderPayment(final Long userId, final Long cartId,
+                                       final String phone, final String city,
+                                       final String street, final String building,
+                                       final double totalSum);
 }

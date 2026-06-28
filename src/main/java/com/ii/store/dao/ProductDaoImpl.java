@@ -42,8 +42,7 @@ public class ProductDaoImpl implements ProductDao {
                 while (resultSet.next()) {
                     Category category = new Category(
                             resultSet.getLong("category_id"),
-                            resultSet.getString("category_name"),
-                            null // Переводы для i18n теперь берутся из messages.properties
+                            resultSet.getString("category_name")
                     );
 
                     products.add(new Product.Builder()
@@ -71,7 +70,7 @@ public class ProductDaoImpl implements ProductDao {
      */
     @Override
     public int getTotalCount() {
-        String sql = "SELECT COUNT(id) FROM products";
+        String sql = "SELECT COUNT(product_id) FROM products";
         Connection connection = ConnectionPool.getInstance().getConnection();
 
         try (PreparedStatement statement = connection.prepareStatement(sql);
@@ -98,7 +97,13 @@ public class ProductDaoImpl implements ProductDao {
         Connection connection = ConnectionPool.getInstance().getConnection();
 
         try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            statement.setLong(1, product.getCategory().getId());
+            if (product.getCategory() != null) {
+                statement.setLong(1, product.getCategory().getId());
+            } else {
+                statement.setNull(1, java.sql.Types.BIGINT);
+                logger.warn("Inserting a new product named '{}' with a null category link.", product.getName());
+            }
+
             statement.setString(2, product.getName());
             statement.setString(3, product.getDescription());
             statement.setDouble(4, product.getPrice());
@@ -132,7 +137,12 @@ public class ProductDaoImpl implements ProductDao {
         Connection connection = ConnectionPool.getInstance().getConnection();
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setLong(1, product.getCategory().getId());
+            if (product.getCategory() != null) {
+                statement.setLong(1, product.getCategory().getId());
+            } else {
+                statement.setNull(1, java.sql.Types.BIGINT);
+                logger.warn("Updating product ID: {} with a null category reference.", product.getId());
+            }
             statement.setString(2, product.getName());
             statement.setString(3, product.getDescription());
             statement.setDouble(4, product.getPrice());
@@ -155,7 +165,7 @@ public class ProductDaoImpl implements ProductDao {
      */
     @Override
     public boolean delete(final Long id) {
-        String sql = "DELETE FROM products WHERE id = ?";
+        String sql = "DELETE FROM products WHERE product_id = ?";
         Connection connection = ConnectionPool.getInstance().getConnection();
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -190,8 +200,7 @@ public class ProductDaoImpl implements ProductDao {
                 if (resultSet.next()) {
                     Category category = new Category(
                             resultSet.getLong("category_id"),
-                            resultSet.getString("category_name"),
-                            null
+                            resultSet.getString("category_name")
                     );
                     Product product = new Product.Builder()
                             .id(resultSet.getLong("product_id"))

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.manage.users} + ' - ii Store'">User Management</title>
+    <style>
+        /* Общие настройки разметки */
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body { background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        /* Шапка сайта: Строгий графитово-угольный цвет для концентрации */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #1e2227 0%, #2d3238 100%);
+            padding: 15px 20px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .brand-logo-container { text-decoration: none; }
+
+        /* Ярко-малиновый фирменный логотип */
+        .brand-logo-box {
+            width: 75px; height: 52px;
+            background: linear-gradient(135deg, #a6126d 0%, #c71585 100%);
+            border: 2px solid #e2ccd5;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+        }
+        .logo-text { font-size: 34px; font-weight: bold; color: #ffffff; letter-spacing: -2px; line-height: 1; }
+
+        .logo-phrase-container { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .logo-phrase-box {
+            background-color: #ffffff; color: #2d3238; font-weight: bold; font-size: 14px;
+            padding: 12px 0; width: 100%; max-width: 450px; text-align: center;
+            border-radius: 14px; border: 1px solid #ccc; letter-spacing: 1px;
+        }
+
+        .header-right-controls { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+        .controls-top-row { display: flex; align-items: center; gap: 20px; }
+        .brand-lang-switch, .brand-lang-switch a { color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .brand-lang-switch a:hover { color: #f5c2d5; }
+
+        .controls-bottom-row { display: flex; align-items: center; gap: 18px; }
+        .user-welcome { color: #ffffff; font-size: 15px; font-weight: bold; margin-right: 5px; }
+        .text-link { color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; transition: color 0.2s; }
+        .text-link:hover { color: #f5c2d5; text-decoration: underline; }
+
+        .logout-link { color: #ff8080; text-decoration: none; font-size: 14px; font-weight: bold; transition: color 0.2s; }
+        .logout-link:hover { color: #ffffff; text-decoration: underline; }
+
+        /* Стили таблицы пользователей — профессиональный приглушенный стиль */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; background: #fafbfc; border-radius: 8px; overflow: hidden; border: 1px solid #e1e4e8; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e1e4e8; }
+
+        /* Заголовки таблицы используют нашу мягкую бежевую подложку */
+        th { background-color: #fbf6ee; color: #a6126d; font-weight: bold; border-bottom: 2px solid #e4d8c5; }
+        td { color: #1a000a; font-size: 15px; }
+
+        /* Статусные бейджи в спокойных тонах */
+        .badge { padding: 5px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; display: inline-block; }
+        .badge-active { background-color: #e2f5ea; color: #10b981; }
+        .badge-blocked { background-color: #fde8e8; color: #9b2c2c; } /* Изменен на более спокойный бордовый */
+
+        /* Кнопки действий админа */
+        .btn-action { border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Кнопка Блокировать (приглушенный винно-бордовый при наведении) */
+        .btn-block { background-color: #fde8e8; color: #9b2c2c; transition: all 0.2s; }
+        .btn-block:hover { background-color: #9b2c2c; color: white; }
+
+        /* Кнопка Разблокировать */
+        .btn-unblock { background-color: #e2f5ea; color: #10b981; transition: all 0.2s; }
+        .btn-unblock:hover { background-color: #10b981; color: white; }
+
+        .info-text { color: #666666; margin-bottom: 25px; font-size: 14px; }
+    </style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <!-- Фирменная шапка панели администратора — Активна вкладка Manage Users -->
+    <div class="brand-header">
+        <a th:href="@{/admin/catalog}" class="brand-logo-container">
+            <div class="brand-logo-box"><span class="logo-text">ii</span></div>
+        </a>
+
+        <div class="logo-phrase-container">
+            <div class="logo-phrase-box" th:text="#{header.logo.phrase}">LOGO-PHRASE</div>
+        </div>
+
+        <div class="header-right-controls">
+            <div class="controls-top-row">
+                <div class="brand-lang-switch">
+                    <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>
+                </div>
+                <a href="/logout" class="logout-link" th:text="#{header.logout}">Logout</a>
+            </div>
+
+            <div class="controls-bottom-row">
+                <!-- Текстовые ссылки в один ряд. Manage Users подсвечена -->
+                <a th:href="@{/admin/catalog}" class="text-link" th:text="#{admin.manage.catalog}">Manage Catalog</a>
+                <a th:href="@{/admin/users}" class="text-link" th:text="#{admin.manage.users}" style="color: #ffcccc; text-decoration: underline;">Manage Users</a>
+                <a th:href="@{/admin/admin-orders}" class="text-link" th:text="#{admin.manage.orders}">Manage Orders</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица пользователей -->
+    <!-- Таблица пользователей -->
+    <table>
+        <thead>
+        <tr>
+            <th th:text="#{table.user.id}">ID</th>
+            <th th:text="#{table.user.username}">Username</th>
+            <th th:text="#{table.user.email}">Email</th>
+            <th th:text="#{table.user.role}">Role</th>
+            <th th:text="#{table.user.status}">Status</th>
+            <th th:text="#{table.user.actions}">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <!-- Если список пуст, показываем заглушку -->
+        <tr th:if="${#lists.isEmpty(users)}">
+            <td colspan="6" style="text-align: center; color: #718096; padding: 20px;" th:text="#{table.user.empty}">Список пользователей пуст или не загружен бэкендом.</td>
+        </tr>
+
+        <!-- Цикл вывода пользователей из базы данных -->
+        <tr th:each="user : ${users}" th:unless="${#lists.isEmpty(users)}">
+            <td th:text="${user.id}">102</td>
+            <td th:text="${user.userName}">username</td>
+            <td th:text="${user.email}">email</td>
+            <td><span class="badge" style="background: #e2e8f0; color: #4a5568;" th:text="${user.role}">CUSTOMER</span></td>
+            <td>
+                <span th:if="${user.active}" class="badge badge-active" th:text="#{status.user.active}">ACTIVE</span>
+                <span th:unless="${user.active}" class="badge badge-blocked" th:text="#{status.user.blocked}">BLOCKED</span>
+            </td>
+
+            <td>
+                <!-- Кнопки управления доступны ТОЛЬКО для пользователей с ролью CUSTOMER -->
+                <th:block th:if="${user.role != null && #strings.contains(user.role, 'CUSTOMER')}">
+
+                    <!-- Форма блокировки (если активен) -->
+                    <!-- Форма блокировки (если активен) -->
+                    <form th:if="${user.active}" th:action="@{/admin/users/toggle-block}" method="POST" onsubmit="setTimeout(() => location.reload(), 150);" style="margin:0;">
+                        <input type="hidden" name="userId" th:value="${user.id}">
+                        <input type="hidden" name="block" value="true">
+                        <button type="submit" class="btn-action btn-block" th:text="#{btn.user.block}">Block User</button>
+                    </form>
+
+                    <!-- Форма разблокировки (если заблокирован) -->
+                    <form th:unless="${user.active}" th:action="@{/admin/users/toggle-block}" method="POST" onsubmit="setTimeout(() => location.reload(), 150);" style="margin:0;">
+                        <input type="hidden" name="userId" th:value="${user.id}">
+                        <input type="hidden" name="block" value="false">
+                        <button type="submit" class="btn-action btn-unblock" th:text="#{btn.user.unblock}">Unblock User</button>
+                    </form>
+
+
+                </th:block>
+
+                <!-- Заглушка для строк с другими ADMIN -->
+                <th:block th:unless="${user.role != null && #strings.contains(user.role, 'CUSTOMER')}">
+                    <span style="color: #a0aec0; font-size: 13px; font-style: italic;" th:text="#{status.user.protected}">System Protected</span>
+                </th:block>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+</body>
+
+
+</html>

@@ -3,43 +3,217 @@
 <head>
     <meta charset="UTF-8">
     <title th:text="#{brand.name} + ' - Login'">ii Clothing - Login</title>
+
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f4f4; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-        .login-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 350px; text-align: center; }
-        h2 { margin-bottom: 20px; color: #333; }
-        .input-group { margin-bottom: 15px; text-align: left; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
-        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-        button { width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 10px; }
-        button:hover { background-color: #0056b3; }
-        .lang-switch { position: absolute; top: 20px; right: 20px; }
-        .lang-switch a { margin-left: 10px; text-decoration: none; color: #007bff; font-weight: bold; }
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        /* Шапка сайта */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        /* Логотип 'ii' с малиново-черным градиентом */
+        .logo {
+            background: linear-gradient(135deg, #2b0011, #c71585);
+            color: #ffffff;
+            font-size: 36px;
+            font-weight: bold;
+            width: 85px;
+            height: 55px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+            letter-spacing: -2px;
+            text-decoration: none;
+        }
+        /* Переключатель языков */
+        .lang-switch {
+            font-size: 15px;
+            color: #000000;
+        }
+        .lang-switch a {
+            color: #c71585;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .lang-switch a:hover {
+            text-decoration: underline;
+        }
+        /* Главный контейнер (центрирование увеличенной формы) */
+        .main-container {
+            display: flex;
+            flex: 1;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        /* Увеличенная форма авторизации */
+        .login-box {
+            border: 1px solid #dcdcdc;
+            width: 380px;
+            padding: 35px 30px;
+            text-align: center;
+            background-color: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        /* Заголовок в полумалиновом цвете */
+        .login-box h2 {
+            font-size: 24px;
+            margin: 0 0 25px 0;
+            color: #2b0011;
+            font-weight: bold;
+        }
+        /* Поля ввода и подписи */
+        .input-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        /* Сделали названия полей ярче (малиновый оттенок вместо серого) */
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            color: #a6126d;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            font-size: 15px;
+            color: #333333;
+            transition: all 0.2s;
+        }
+        /* Яркий фокус при заполнении поля */
+        .input-group input:focus {
+            border-color: #c71585;
+            box-shadow: 0 0 5px rgba(199, 21, 133, 0.3);
+            outline: none;
+        }
+        /* Кнопки с градиентом от черного к малиновому */
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #1a000a 30%, #a6126d 100%);
+            color: #ffffff;
+            border: none;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            margin-top: 5px;
+            border-radius: 4px;
+            transition: opacity 0.2s;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        /* Ссылка восстановления */
+        .forgot-link {
+            display: block;
+            font-size: 13px;
+            color: #c71585;
+            text-decoration: none;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+        /* Разделительные линии и нижний блок */
+        .divider {
+            border-top: 1px dashed #e1e1e1;
+            margin: 25px 0;
+        }
+        .new-user-text {
+            font-size: 13px;
+            color: #a6126d;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
     </style>
 </head>
 <body>
 
-<!-- Переключатель языков  -->
-<div class="lang-switch">
-    <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>
-</div>
+<!-- Шапка с логотипом и языками -->
+<header class="header">
+    <div class="logo">ii</div>
+    <div class="lang-switch">
+        <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>
+    </div>
+</header>
 
-<div class="login-card">
-    <!-- логотип -->
-    <h1 style="margin: 0 0 10px 0; color: #333;">ii</h1>
-    <h2 th:text="#{login.title}">Sign in to your clothing account</h2>
+<!-- Центрированная форма авторизации -->
+<main class="main-container">
+    <div class="login-box">
+        <h2 th:text="#{login.title}">Sign in to your account</h2>
 
-    <form th:action="@{/login}" method="POST">
-        <div class="input-group">
-            <label th:text="#{login.username}">Username or Email</label>
-            <input type="text" name="username" placeholder="admin">
+        <!-- Блок вывода сообщений об ошибках (теперь сверху, перед формой) -->
+        <div th:if="${param.error}" class="error-container" style="color: #e53e3e; background-color: #fff5f5; border: 1px solid #fed7d7; padding: 12px; border-radius: 4px; margin-bottom: 20px; text-align: center; font-weight: bold;">
+            <!-- Если заблокирован (active = false) -->
+            <span th:if="${isLocked}" th:text="#{login.error.locked}">
+            Your account is locked.
+        </span>
+            <!-- Если неверный логин/пароль -->
+            <span th:if="${isBadCredentials}" th:text="#{login.error.badCredentials}">
+            Invalid username or password.
+        </span>
         </div>
-        <div class="input-group">
-            <label th:text="#{login.password}">Password</label>
-            <input type="password" name="password" placeholder="••••••••">
-        </div>
-        <button type="submit" th:text="#{login.button}">SIGN IN</button>
-    </form>
-</div>
+
+        <form th:action="@{/perform_login(lang=${#locale.language})}" method="POST">
+            <!-- Имя пользователя -->
+            <div class="input-group">
+                <label th:text="#{login.username}">Username or Email</label>
+                <input type="text" name="username" required autocomplete="username">
+            </div>
+
+            <!-- Пароль -->
+            <div class="input-group">
+                <label th:text="#{login.password}">Password</label>
+                <input type="password" name="password" required autocomplete="current-password">
+            </div>
+
+            <!-- Кнопка Войти -->
+            <button type="submit" class="btn" th:text="#{login.button}">SIGN IN</button>
+        </form>
+
+        <!-- Ссылка восстановления -->
+        <a href="#" class="forgot-link" th:text="#{login.forgot.password}"
+           onclick="alert(document.documentElement.lang === 'ru' ? 'Функция восстановления пароля находится в разработке.' : 'Password recovery feature is under development.'); return false;">
+            Forgot Password?
+        </a>
+        <!-- Блок регистрации -->
+        <div class="divider"></div>
+        <div class="new-user-text" th:text="#{login.new.user}">New User</div>
+
+        <!-- ссылка ведет на /register -->
+        <a th:href="@{/register}" class="btn" th:text="#{login.button.signup}"
+           style="display: block; text-align: center; text-decoration: none; line-height: normal; box-sizing: border-box;">
+            Sign Up
+        </a>
+
+    </div>
+</main>
 
 </body>
 </html>

@@ -1,15 +1,20 @@
 package com.ii.store.controller;
 
+import com.ii.store.model.Order;
 import com.ii.store.model.User;
+import com.ii.store.service.OrderService;
 import com.ii.store.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.web.WebAttributes;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import java.util.List;
 
@@ -18,17 +23,18 @@ import java.util.List;
  */
 @Controller
 public class AuthController {
+    @Autowired
+    private UserService userService;
 
-    private final UserService userService;
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
 
-    /**
-     * Injects the underlying core user service implementation.
-     */
-    public AuthController(final UserService userService) {
-        this.userService = userService;
-    }
+//    /**
+//     * Injects the underlying core user service implementation.
+//     */
+//    public AuthController(final UserService userService) {
+//        this.userService = userService;
+//    }
 
     /**
      * Redirects the root web request to the explicit login URL path.
@@ -46,7 +52,23 @@ public class AuthController {
      * @return the name of the Thymeleaf HTML template file
      */
     @GetMapping("/login")
-    public String loginPage() {
+    public String loginPage(@RequestParam(value = "error", required = false) final String error,
+                            final HttpServletRequest request,
+                            final Model model) {
+        if (error != null) {
+            Object exception = request.getSession().getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
+
+            if (exception != null && (
+                    exception.getClass().getSimpleName().equals("DisabledException") ||
+                            exception.getClass().getSimpleName().equals("LockedException") ||
+                            exception.toString().toLowerCase().contains("disables") ||
+                            exception.toString().toLowerCase().contains("locked"))) {
+
+                model.addAttribute("isLocked", true);
+            } else {
+                model.addAttribute("isBadCredentials", true);
+            }
+        }
         return "login";
     }
 
@@ -92,32 +114,20 @@ public class AuthController {
     }
 
     /**
-     * Terminates the current user session and performs an application logout.
-     */
-    @GetMapping("/logout")
-    public String logout(final HttpSession session) {
-        if (session != null) {
-            session.invalidate(); // Уничт сессию при выходе
-        }
-
-        return "redirect:/login";
-    }
-
-    /**
-     * Renders the administrative user dashboard displaying all registered profiles.
-     * Accessible only by users holding the 'ADMIN' role.
+     * Renders the administrative user accounts management dashboard.
+     * Fetches all registered system profiles for block and unblock mitigation.
      *
-     * @param model the Spring MVC model container to hold data for Thymeleaf rendering
-     * @return the name of the administrative HTML template
+     * @param model the shared view context container mapping user entities collections
+     * @return the logical identification string path referencing the admin users template
      */
-    @GetMapping("/users")
-    public String showUsersDashboard(Model model) {
+    @GetMapping("/admin/users")
+    public String showUsersDashboard(final Model model) {
         logger.info("Admin dashboard requested: Loading global users table.");
 
-        List<User> userList = userService.getAllUsers();
+        final List<User> userList = userService.getAllUsers();
 
         model.addAttribute("users", userList);
 
-        return "admin";
+        return "admin-users";
     }
 }

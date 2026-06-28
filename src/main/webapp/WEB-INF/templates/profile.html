@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{header.profile} + ' - ii Store'">My Profile</title>
+    <style>
+        /* Общие настройки разметки */
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body { background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); min-height: 600px; }
+
+        /* Шапка бренда в темном стиле с глубоким малиновым оттенком */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #1a000a 40%, #52002b 100%); /* Темный с малиновым отливом */
+            padding: 15px 20px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .brand-logo-container { text-decoration: none; }
+        .brand-logo-box {
+            width: 75px;
+            height: 52px;
+            background: linear-gradient(135deg, #2b0011, #c71585); /* Малиново-черный градиент логотипа */
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.3);
+        }
+        .logo-text { font-size: 34px; font-weight: bold; color: #ffffff; letter-spacing: -2px; line-height: 1; }
+
+        .logo-phrase-container { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .logo-phrase-box {
+            background-color: #ffffff;
+            color: #1a000a;
+            font-weight: bold;
+            font-size: 14px;
+            padding: 12px 0;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border-radius: 14px;
+            border: 1px solid #ccc;
+            letter-spacing: 1px;
+        }
+
+        .header-right-controls { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+        .controls-top-row { display: flex; align-items: center; gap: 20px; }
+        .brand-lang-switch, .brand-lang-switch a { color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .brand-lang-switch a:hover { text-decoration: underline; color: #f5c2d5; }
+
+        .controls-bottom-row { display: flex; align-items: center; gap: 18px; }
+        .user-welcome { color: #ffffff; font-size: 15px; font-weight: bold; margin-right: 5px; }
+        .text-link { color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; transition: color 0.2s; }
+        .text-link:hover { text-decoration: underline; color: #f5c2d5; }
+        .logout-link { color: #ff6666; text-decoration: none; font-size: 14px; font-weight: bold; transition: color 0.2s; }
+        .logout-link:hover { text-decoration: underline; color: #ff9999; }
+
+        /* Разметка личного кабинета */
+        .profile-title { font-size: 26px; font-weight: bold; margin-bottom: 25px; color: #2b0011; border-bottom: 2px solid #eef0f4; padding-bottom: 10px; }
+
+        /* Карточка профиля приведена к приятному бежевому тону корзины */
+        .profile-card {
+            background: #fbf6ee;
+            border: 1px solid #e4d8c5;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 550px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .profile-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #e4d8c5;
+            font-size: 16px;
+        }
+        .profile-row:last-of-type { border-bottom: none; }
+
+        /* Яркие названия полей и контрастные значения */
+        .profile-label { font-weight: bold; color: #a6126d; }
+        .profile-value { color: #1a000a; font-weight: 600; }
+    </style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <!-- Top Branded Header (Unified Multi-Role Compliance Framework) -->
+    <div class="brand-header">
+
+        <!-- Left area: Branded logo container anchor frame -->
+        <a th:href="@{/catalog}" class="brand-logo-container">
+            <div class="brand-logo-box"><span class="logo-text">ii</span></div>
+        </a>
+
+        <!-- Center area: White visual layout title banner element -->
+        <div class="logo-phrase-container">
+            <div class="logo-phrase-box" th:text="#{header.logo.phrase}">LOGO-PHRASE</div>
+        </div>
+
+        <!-- Right area: Multi-level navigation mapping block -->
+        <div class="header-right-controls">
+
+            <!-- Upper Level: Simplified Language toggles and Logout link -->
+            <div class="controls-top-row">
+                <div class="brand-lang-switch">
+                    <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>
+                </div>
+                <!-- Unified clear plain text logout anchor -->
+                <a href="/logout" class="logout-link" th:text="#{header.logout}">Logout</a>
+            </div>
+
+            <!-- Lower Level: Dynamic adaptive text navigation links block -->
+            <div class="controls-bottom-row">
+                <!-- Active user authorization session validation banner -->
+                <span th:if="${loggedInUser}">
+                    <span th:if="${#locale.language == 'ru'}" th:text="'Привет, ' + ${loggedInUser} + '!'" class="user-welcome">Привет</span>
+                    <span th:unless="${#locale.language == 'ru'}" th:text="'Welcome, ' + ${loggedInUser} + '!'" class="user-welcome">Welcome</span>
+                </span>
+
+                <!-- Shared base target path available to all authenticated profiles -->
+                <a href="/catalog" class="text-link" th:text="#{header.catalog}">Catalog</a>
+
+                <!-- 1. EXPLICIT CUSTOMER INTERFACE LINES: Mapped with safe contains() validation for ROLE_CUSTOMER -->
+                <th:block th:if="${userRole != null && #strings.contains(userRole, 'CUSTOMER')}">
+                    <a href="/cart" class="text-link" th:text="#{header.cart}">My Cart</a>
+                    <a href="/orders/history" class="text-link" th:text="#{header.orders}">My Orders</a>
+                    <a href="/profile" class="text-link" th:text="#{header.profile}">My Profile</a>
+                </th:block>
+
+                <!-- 2. EXPLICIT ADMINISTRATOR INTERFACE LINES: Mapped with safe contains() validation for ROLE_ADMIN -->
+                <th:block th:if="${userRole != null && #strings.contains(userRole, 'ADMIN')}">
+                    <a href="/admin/users" class="text-link" th:text="#{admin.manage.users}">Manage Users</a>
+                    <a href="/admin/catalog" class="text-link" th:text="#{admin.manage.catalog}">Manage Catalog</a>
+                    <a href="/admin/orders" class="text-link" th:text="#{admin.manage.orders}">Manage Orders</a>
+                </th:block>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Main Profile Context Area -->
+    <h2 class="profile-title" th:text="#{header.profile}">My Profile</h2>
+
+    <!-- Visual container displaying basic demographic metadata layers -->
+    <div class="profile-card">
+
+        <!-- Username Presentation Frame -->
+        <div class="profile-row">
+            <span class="profile-label" th:text="#{profile.username}">Username</span>
+            <span class="profile-value" th:text="${loggedInUser}">user1</span>
+        </div>
+
+        <!-- Email Communication Channel Frame -->
+        <div class="profile-row">
+            <span class="profile-label" th:text="#{profile.email}">Email</span>
+            <span class="profile-value" th:text="${userEmail}">user1@example.com</span>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

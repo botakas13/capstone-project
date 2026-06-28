@@ -62,7 +62,7 @@ public class UserDaoImpl implements UserDao {
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
                     User user = new User.Builder()
-                            .id(resultSet.getLong("id"))
+                            .id(resultSet.getLong("user_id"))
                             .userName(resultSet.getString("username"))
                             .email(resultSet.getString("email"))
                             .password(resultSet.getString("password"))
@@ -93,7 +93,7 @@ public class UserDaoImpl implements UserDao {
      */
     @Override
     public boolean updateActiveStatus(final Long userId, final boolean active) {
-        String sql = "UPDATE users SET active = ? WHERE id = ?";
+        String sql = "UPDATE users SET active = ? WHERE user_id = ?";
         Connection connection = ConnectionPool.getInstance().getConnection();
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {

@@ -30,4 +30,24 @@ public class OrderItem {
     public double getPricePerItem() {
         return priceAtPurchase;
     }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
+
+    public void setProduct(Product product) {
+        this.product = product;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
+    public void setPriceAtPurchase(double priceAtPurchase) {
+        this.priceAtPurchase = priceAtPurchase;
+    }
 }

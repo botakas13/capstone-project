@@ -34,4 +34,28 @@ public interface ProductService {
      * @return an Optional containing the found product, or empty if not found
      */
     Optional<Product> getProductById(final Long id);
+
+    /**
+     * Persists a new product into the catalog storage system.
+     * Validates the input state before delegating execution to the data access layer.
+     *
+     * @param product the transient product entity to be newly created, must not be null
+     */
+    void save(Product product);
+
+    /**
+     * Updates an existing catalog item with fresh details and values.
+     * Replaces database row fields matched by the unique product identity.
+     *
+     * @param product the detached product entity containing mutated fields and a valid ID
+     */
+    void update(Product product); // понадобится для редактирования
+
+    /**
+     * Permanently removes a targeted product entity from the persistent repository.
+     * Operates safely by ignoring negative or null numerical identifiers.
+     *
+     * @param id the unique primary key identifier of the product earmarked for deletion
+     */
+    void deleteById(Long id);
 }

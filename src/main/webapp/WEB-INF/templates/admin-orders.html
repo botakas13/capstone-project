@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{admin.manage.orders} + ' - ii Store'">Global Orders</title>
+    <style>
+        /* Общие настройки разметки */
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body { background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        /* Шапка сайта: Строгий графитово-угольный цвет для концентрации */
+        .brand-header {
+            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(135deg, #1e2227 0%, #2d3238 100%); padding: 15px 20px; border-radius: 4px;
+            margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .brand-logo-container { text-decoration: none; }
+
+        /* Ярко-малиновый фирменный логотип */
+        .brand-logo-box {
+            width: 75px; height: 52px;
+            background: linear-gradient(135deg, #a6126d 0%, #c71585 100%);
+            border: 2px solid #e2ccd5; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+        }
+        .logo-text { font-size: 34px; font-weight: bold; color: #ffffff; letter-spacing: -2px; line-height: 1; }
+
+        .logo-phrase-container { flex-grow: 1; display: flex; justify-content: center; padding: 0 20px; }
+        .logo-phrase-box {
+            background-color: #ffffff; color: #2d3238; font-weight: bold; font-size: 14px;
+            padding: 12px 0; width: 100%; max-width: 450px; text-align: center;
+            border-radius: 14px; border: 1px solid #ccc; letter-spacing: 1px;
+        }
+
+        .header-right-controls { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+        .controls-top-row { display: flex; align-items: center; gap: 20px; }
+        .brand-lang-switch, .brand-lang-switch a { color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .brand-lang-switch a:hover { color: #f5c2d5; }
+
+        .controls-bottom-row { display: flex; align-items: center; gap: 18px; }
+        .user-welcome { color: #ffffff; font-size: 15px; font-weight: bold; margin-right: 5px; }
+        .text-link { color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; transition: color 0.2s; }
+        .text-link:hover { color: #f5c2d5; text-decoration: underline; }
+
+        .logout-link { color: #ff8080; text-decoration: none; font-size: 14px; font-weight: bold; transition: color 0.2s; }
+        .logout-link:hover { color: #ffffff; text-decoration: underline; }
+
+        /* Стили таблицы заказов */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; background: #fafbfc; border-radius: 8px; overflow: hidden; border: 1px solid #e1e4e8; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e1e4e8; }
+
+        /* Заголовки таблицы используют нашу мягкую бежевую подложку */
+        th { background-color: #fbf6ee; color: #a6126d; font-weight: bold; border-bottom: 2px solid #e4d8c5; }
+        td { color: #1a000a; font-size: 15px; }
+
+        /* Статусы заказов в спокойной рабочей гамме */
+        .status-badge { padding: 5px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; text-transform: uppercase; display: inline-block; letter-spacing: 0.5px; }
+        .status-completed { background-color: #e2f5ea; color: #10b981; }
+        .status-processing { background-color: #fef3c7; color: #b45309; } /* Сделали оранжевый чуть темнее для лучшей читаемости */
+        .status-cancelled { background-color: #fde8e8; color: #9b2c2c; } /* Приглушенный бордово-красный */
+
+        /* Кнопка "Детали/Просмотр" в строгом стальном сине-сером цвете админки */
+        .btn-view { background-color: #4a5568; color: white; text-decoration: none; padding: 7px 14px; border-radius: 4px; font-weight: bold; font-size: 13px; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px; transition: background-color 0.2s; }
+        .btn-view:hover { background-color: #2d3748; }
+
+        .info-text { color: #666666; margin-bottom: 25px; font-size: 14px; }
+    </style>
+</head>
+
+
+<body>
+
+<div class="container">
+
+    <!-- Фирменная шапка панели администратора — Активна вкладка Manage Orders -->
+    <div class="brand-header">
+        <a th:href="@{/admin/catalog}" class="brand-logo-container">
+            <div class="brand-logo-box"><span class="logo-text">ii</span></div>
+        </a>
+
+        <div class="logo-phrase-container">
+            <div class="logo-phrase-box" th:text="#{header.logo.phrase}">LOGO-PHRASE</div>
+        </div>
+
+        <div class="header-right-controls">
+            <div class="controls-top-row">
+                <div class="brand-lang-switch">
+                    <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>
+                </div>
+                <a href="/logout" class="logout-link" th:text="#{header.logout}">Logout</a>
+            </div>
+
+            <div class="controls-bottom-row">
+                  <!-- Текстовые ссылки в один ряд. Manage Orders подсвечена -->
+                <a th:href="@{/admin/catalog}" class="text-link" th:text="#{admin.manage.catalog}">Manage Catalog</a>
+                <a th:href="@{/admin/users}" class="text-link" th:text="#{admin.manage.users}">Manage Users</a>
+                <a th:href="@{/admin/orders}" class="text-link" th:text="#{admin.manage.orders}" style="color: #ffcccc; text-decoration: underline;">Manage Orders</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Таблица глобальных заказов -->
+    <table>
+        <thead>
+        <tr>
+            <th th:text="#{admin.orders.id}">Order ID</th>
+            <th th:text="#{admin.orders.customer}">Customer</th>
+            <th th:text="#{admin.orders.date}">Date</th>
+            <th th:text="#{admin.orders.total}">Total Price</th>
+            <th th:text="#{admin.orders.status}">Status</th>
+            <th th:text="#{admin.orders.actions}">Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <!-- Заглушка, если заказов еще нет -->
+        <tr th:if="${#lists.isEmpty(orders)}">
+            <td colspan="6" style="text-align: center; color: #718096; padding: 20px;">Список заказов пуст.</td>
+        </tr>
+
+        <!-- ИСПРАВЛЕНО: Цикл полностью адаптирован под архитектуру вашей модели Order -->
+        <tr th:each="order : ${orders}" th:unless="${#lists.isEmpty(orders)}">
+            <!-- ID заказа -->
+            <td th:text="'#' + ${order.id}">#6</td>
+
+            <!-- Идентификатор пользователя -->
+            <td th:text="${order.userId != null ? 'User ID: ' + order.userId : 'Unknown'}">Customer ID</td>
+
+            <!-- Дата создания (используем встроенный обработчик Thymeleaf для LocalDateTime/Dates) -->
+            <td th:text="${order.createdAt != null ? #temporals.format(order.createdAt, 'dd-MM-yyyy HH:mm') : '---'}">26-06-2026</td>
+
+            <!-- Сумма заказа -->
+            <td th:text="'$' + ${#numbers.formatDecimal(order.totalPrice, 1, 2)}" style="font-weight: bold; color: #2d3748;">$0.00</td>
+
+            <!-- Статус заказа (с поддержкой любого регистра текста) -->
+            <!-- 1. ИСПРАВЛЕНО: Статусы больше не дублируются -->
+            <td>
+    <span th:class="'status-badge status-' + ${#strings.toLowerCase(order.status)}"
+          th:text="#{order.status.__${order.status}__}">
+        PENDING
+    </span>
+            </td>
+
+            <td>
+                <!-- Возвращаем ваш оригинальный рабочий путь к файлу super-admin-view, но с поддержкой перевода -->
+                <a th:href="@{/admin/orders/view(id=${order.id})}"
+                   class="btn-view"
+                   th:text="#{admin.orders.btn.details}">
+                    DETAILS
+                </a>
+            </td>
+
+
+        </tr>
+        </tbody>
+
+
+    </table>
+</div>
+
+</body>
+</html>
