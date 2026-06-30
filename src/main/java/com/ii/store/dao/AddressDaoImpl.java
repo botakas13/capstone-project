@@ -1,5 +1,6 @@
 package com.ii.store.dao;
 
+import com.ii.store.exception.DatabaseException;
 import com.ii.store.model.Address;
 import com.ii.store.util.ConnectionPool;
 import org.slf4j.Logger;
@@ -24,7 +25,7 @@ public class AddressDaoImpl implements AddressDao {
     private static Logger logger = LoggerFactory.getLogger(AddressDaoImpl.class);
 
     @Override
-    public boolean save(Address address) {
+    public boolean save(final Address address) {
         String sql = "INSERT INTO addresses (user_id, phone, city, street, building, apartment) VALUES (?, ?, ?, ?, ?, ?)";
         Connection connection = ConnectionPool.getInstance().getConnection();
 
@@ -48,6 +49,9 @@ public class AddressDaoImpl implements AddressDao {
             }
         } catch (SQLException exc) {
             logger.error("Failed to execute save query for address of user ID: {}", address.getUserId(), exc);
+
+            throw new DatabaseException(exc);
+
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -57,7 +61,7 @@ public class AddressDaoImpl implements AddressDao {
     }
 
     @Override
-    public List<Address> findByUserId(Long userId) {
+    public List<Address> findByUserId(final Long userId) {
         String sql = "SELECT contact_id, user_id, phone, city, street, building, apartment FROM addresses WHERE user_id = ?";
         List<Address> addresses = new ArrayList<>();
         Connection connection = ConnectionPool.getInstance().getConnection();
@@ -68,7 +72,7 @@ public class AddressDaoImpl implements AddressDao {
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     Address address = new Address(
-                            resultSet.getLong("contact_id"), // Используем contact_id из вашей схемы
+                            resultSet.getLong("contact_id"),
                             resultSet.getLong("user_id"),
                             resultSet.getString("phone"),
                             resultSet.getString("city"),
@@ -76,10 +80,14 @@ public class AddressDaoImpl implements AddressDao {
                             resultSet.getString("building"),
                             resultSet.getString("apartment")
                     );
+                    addresses.add(address);
                 }
             }
         } catch (SQLException exc) {
             logger.error("Failed to fetch address history for user ID: {}", userId, exc);
+
+            throw new DatabaseException(exc);
+
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -89,7 +97,7 @@ public class AddressDaoImpl implements AddressDao {
     }
 
     @Override
-    public Optional<Address> findById(Long contactId) {
+    public Optional<Address> findById(final Long contactId) {
         String sql = "SELECT contact_id, user_id, phone, city, street, building, apartment FROM addresses WHERE contact_id = ?";
         Connection connection = ConnectionPool.getInstance().getConnection();
 
@@ -112,6 +120,9 @@ public class AddressDaoImpl implements AddressDao {
             }
         } catch (SQLException exc) {
             logger.error("Error occurred while searching for address with contact_id: {}", contactId, exc);
+
+            throw new DatabaseException(exc);
+
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);

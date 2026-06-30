@@ -3,7 +3,9 @@ package com.ii.store.controller;
 import com.ii.store.model.Cart;
 import com.ii.store.model.User;
 import com.ii.store.service.CartService;
+import com.ii.store.service.OrderService;
 import com.ii.store.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,15 +22,11 @@ import java.security.Principal;
 @RequestMapping("/cart")
 public class CartController {
 
-    //   private static final Logger logger = LoggerFactory.getLogger(CartController.class);
+    @Autowired
+    private CartService cartService;
 
-    private final CartService cartService;
-    private final UserService userService;
-
-    public CartController(final CartService cartService, final UserService userService) {
-        this.cartService = cartService;
-        this.userService = userService;
-    }
+    @Autowired
+    private UserService userService;
 
     /**
      * Renders the customer shopping cart displaying all items and their calculated total price.
@@ -48,11 +46,7 @@ public class CartController {
         model.addAttribute("cart", cart);
         model.addAttribute("cartTotal", cartTotal);
         model.addAttribute("cartItems", cart.getItems());
-
-        // CRITICAL FIX: Injecting security and role attributes to unlock Thymeleaf navbar fragments
         model.addAttribute("loggedInUser", principal.getName());
-
-        // This line is mandatory! It passes "ROLE_CUSTOMER" or "ROLE_ADMIN" straight to Thymeleaf
         model.addAttribute("userRole", currentUser.getRole().name());
         return "cart";
     }
@@ -63,11 +57,13 @@ public class CartController {
      *
      * @param productId the identifier of the targeted product entity
      * @param principal the active Spring Security user session context object
+     * @param page      the historical pagination tracking index to preserve state context
      * @return a redirection string pointing back to the updated shopping cart interface
      */
     @PostMapping("/add")
     public String addToCart(@RequestParam("productId") final Long productId,
                             @RequestParam(value = "fromPage", required = false) final String fromPage,
+                            @RequestParam(value = "page", defaultValue = "1") final int page,
                             final Principal principal) {
         if (principal == null) {
             return "redirect:/login";
@@ -79,10 +75,10 @@ public class CartController {
         cartService.addProductToCart(cart.getId(), productId, 1);
 
         if ("cart".equals(fromPage)) {
-            return "redirect:/cart"; // Если нажали ПЛЮС в корзине — остаемся строго в корзине!
+            return "redirect:/cart";
         }
 
-        return "redirect:/catalog?addedProductId=" + productId;
+        return "redirect:/catalog?page=" + page + "&addedProductId=" + productId;
     }
 
     /**

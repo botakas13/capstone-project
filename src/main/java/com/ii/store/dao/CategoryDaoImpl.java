@@ -1,5 +1,6 @@
 package com.ii.store.dao;
 
+import com.ii.store.exception.DatabaseException;
 import com.ii.store.model.Category;
 import com.ii.store.util.ConnectionPool;
 import org.slf4j.Logger;
@@ -42,6 +43,8 @@ public class CategoryDaoImpl implements CategoryDao {
             }
         } catch (SQLException exc) {
             logger.error("Failed to retrieve product categories from database. SQL: {}", sql, exc);
+
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -54,7 +57,7 @@ public class CategoryDaoImpl implements CategoryDao {
      * {@inheritDoc}
      */
     @Override
-    public Category getById(Long id) {
+    public Category getById(final Long id) {
         String sql = "SELECT category_id, name FROM product_categories WHERE category_id = ?";
         Connection connection = ConnectionPool.getInstance().getConnection();
 
@@ -71,10 +74,12 @@ public class CategoryDaoImpl implements CategoryDao {
             }
         } catch (SQLException exc) {
             logger.error("Failed to retrieve category by ID parameter: {}", id, exc);
+
+            throw new DatabaseException(exc);
         } finally {
-           if (connection != null) {
-               ConnectionPool.getInstance().releaseConnection(connection);
-           }
+            if (connection != null) {
+                ConnectionPool.getInstance().releaseConnection(connection);
+            }
         }
         return null;
     }

@@ -1,10 +1,8 @@
 package com.ii.store.controller;
 
+import com.ii.store.dao.AddressDao;
 import com.ii.store.dao.ProductDao;
-import com.ii.store.model.Category;
-import com.ii.store.model.Order;
-import com.ii.store.model.Product;
-import com.ii.store.model.User;
+import com.ii.store.model.*;
 import com.ii.store.service.CategoryService;
 import com.ii.store.service.OrderService;
 import com.ii.store.service.ProductService;
@@ -39,6 +37,9 @@ public class AdminController {
 
     @Autowired
     private CategoryService categoryService;
+
+    @Autowired
+    private AddressDao addressDao;
 
     /**
      * Toggles the active status of a target user account.
@@ -120,7 +121,6 @@ public class AdminController {
     public String viewOrderDetails(@RequestParam("id") final Long id, final Model model) {
         logger.info("Admin requested details for order ID: {}", id);
 
-        // 1. Сначала находим "скелет" заказа через глобальный список, чтобы узнать, какому userId он принадлежит
         final List<Order> allOrders = orderService.getAllGlobalOrders();
         final Optional<Order> skeletonOrder = allOrders.stream()
                 .filter(o -> o.getId() != null && o.getId().equals(id))
@@ -134,6 +134,10 @@ public class AdminController {
                     .findFirst();
 
             if (realFullOrder.isPresent()) {
+                final List<Address> userAddresses = addressDao.findByUserId(customerId); //++
+                model.addAttribute("userAddresses", userAddresses);
+
+
                 model.addAttribute("order", realFullOrder.get());
                 model.addAttribute("userRole", "ADMIN");
                 return "super-admin-view";
@@ -158,18 +162,6 @@ public class AdminController {
         return "admin-add-product";
     }
 
-//    /**
-//     * Receives populated web form metrics and invokes business services to store a new item.
-//     * Redirects back to the primary dashboard endpoint upon successful record processing.
-//     *
-//     * @param product the data-bound product context captured directly from the client form inputs
-//     * @return a redirection instruction keyword routing back to the dashboard directory view
-//     */
-//    @PostMapping("/catalog/add")
-//    public String addProduct(@ModelAttribute("product") final Product product) {
-//        productService.save(product);
-//        return "redirect:/admin/catalog";
-//    }
     /**
      * Receives populated web form metrics and invokes business services to store a new item.
      * Redirects back to the primary dashboard endpoint upon successful record processing.
@@ -189,16 +181,14 @@ public class AdminController {
                              @RequestParam("categoryId") final Integer categoryId) { // ДОБАВЛЕНО ТУТ
         logger.info("Processing POST form data to create a brand new product: {}. Category ID: {}", name, categoryId);
 
-        // Получаем объект категории из базы по ID
         Category selectedCategory = categoryService.getCategoryById(Long.valueOf(categoryId));
 
-        // Собираем объект через ваш готовый паттерн Builder
         Product newProduct = new Product.Builder()
                 .name(name)
                 .price(price)
                 .stockQuantity(stockQuantity)
                 .description(description)
-                .category(selectedCategory) // ДОБАВЛЕНО ТУТ: Привязываем категорию
+                .category(selectedCategory)
                 .build();
 
         productService.save(newProduct);
@@ -218,7 +208,7 @@ public class AdminController {
     @GetMapping("/catalog/delete")
     public String deleteProduct(@RequestParam("id") final Long id,
                                 @RequestParam(value = "page", defaultValue = "1") final int page,
-                                @RequestParam(value = "size", defaultValue = "9") final int size) {
+                                @RequestParam(value = "size", defaultValue = "3") final int size) {
         productService.deleteById(id);
         return "redirect:/admin/catalog?page=" + page + "&size=" + size;
     }
@@ -263,6 +253,7 @@ public class AdminController {
      * @param price         the updated pricing evaluation constraint parameter
      * @param stockQuantity the modification tracking count total state for storage volumes
      * @param categoryId    the underlying identity index parameter representing the newly selected Category
+     * @param backPage      the historical pagination tracking index to preserve state context
      * @return a secure redirect route returning operational execution loops back into main view panels
      */
     @PostMapping("/catalog/edit")
@@ -270,7 +261,8 @@ public class AdminController {
                                     @RequestParam("name") final String name,
                                     @RequestParam("price") final double price,
                                     @RequestParam("stockQuantity") final Integer stockQuantity,
-                                    @RequestParam("categoryId") final Integer categoryId) {
+                                    @RequestParam("categoryId") final Integer categoryId,
+                                    @RequestParam(value = "backPage", defaultValue = "1") final int backPage) {
         logger.info("Processing POST form update for product ID: {}. Selected Category ID: {}", id, categoryId);
 
         Product existingProduct = productService.getProductById(id)
@@ -290,6 +282,6 @@ public class AdminController {
 
         logger.info("Product ID: {} successfully synced and modified within storage pools.", id);
 
-        return "redirect:/admin/catalog";
+        return "redirect:/admin/catalog?page=" + backPage;
     }
 }

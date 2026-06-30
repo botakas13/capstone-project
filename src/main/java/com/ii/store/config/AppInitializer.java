@@ -34,6 +34,6 @@ public class AppInitializer extends AbstractAnnotationConfigDispatcherServletIni
      */
     @Override
     protected String[] getServletMappings() {
-        return new String[]{"/"}; // Перехватывать абсолютно все URL-запросы к сайту
+        return new String[]{"/"};
     }
 }

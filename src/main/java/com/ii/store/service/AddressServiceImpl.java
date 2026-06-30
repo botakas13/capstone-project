@@ -4,6 +4,7 @@ import com.ii.store.dao.AddressDao;
 import com.ii.store.model.Address;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,18 +17,14 @@ import java.util.Optional;
 @Service
 public class AddressServiceImpl implements AddressService {
 
+    @Autowired
+    private AddressDao addressDao;
+
     private static final Logger logger = LoggerFactory.getLogger(AddressServiceImpl.class);
-    private final AddressDao addressDao;
 
     /**
-     * Dependency injection constructor for loading the database address accessor.
-     *
-     * @param addressDao the underlying address DAO bean
+     * {@inheritDoc}
      */
-    public AddressServiceImpl(final AddressDao addressDao) {
-        this.addressDao = addressDao;
-    }
-
     @Override
     public boolean addNewAddress(final Address address) {
         if (address == null) {
@@ -51,12 +48,18 @@ public class AddressServiceImpl implements AddressService {
         return addressDao.save(address);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<Address> getAddressesByUserId(final Long userId) {
         logger.info("Business request: loading shipping locations history for customer ID: {}", userId);
         return addressDao.findByUserId(userId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Optional<Address> getAddressById(final Long id) {
         logger.info("Business request: looking up single unique address with contact_id key: {}", id);

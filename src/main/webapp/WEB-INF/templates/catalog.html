@@ -310,15 +310,18 @@
 
                 <!-- Кнопка добавления в корзину для CUSTOMER -->
                 <form th:if="${userRole != null && userRole == 'CUSTOMER'}" th:action="@{/cart/add}" method="POST">
+
                     <input type="hidden" name="productId" th:value="${product.id}">
                     <input type="hidden" name="quantity" value="1">
 
+                    <input type="hidden" name="page" th:value="${currentPage}">
                     <!-- Классы кнопок используют новые стили градиента и состояния added-state из первой части кода -->
                     <button type="submit"
                             th:class="${justAddedId != null && justAddedId == product.id} ? 'btn-add added-state' : 'btn-add'"
                             th:text="${justAddedId != null && justAddedId == product.id} ? #{catalog.added.button} : #{catalog.add.button}">
                         Add to Cart
                     </button>
+
                 </form>
 
             </div>

@@ -1,5 +1,7 @@
 package com.ii.store.controller;
 
+import com.ii.store.dao.AddressDao;
+import com.ii.store.model.Address;
 import com.ii.store.model.Cart;
 import com.ii.store.model.Order;
 import com.ii.store.model.User;
@@ -8,6 +10,7 @@ import com.ii.store.service.OrderService;
 import com.ii.store.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,15 +31,17 @@ public class OrderController {
 
     private static final Logger logger = LoggerFactory.getLogger(OrderController.class);
 
-    private final OrderService orderService;
-    private final CartService cartService;
-    private final UserService userService;
+    @Autowired
+    private OrderService orderService;
 
-    public OrderController(final OrderService orderService, final CartService cartService, final UserService userService) {
-        this.orderService = orderService;
-        this.cartService = cartService;
-        this.userService = userService;
-    }
+    @Autowired
+    private CartService cartService;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private AddressDao addressDao;
 
     /**
      * Handles payment execution and enforces absolute database cart purge upon order confirmation success.
@@ -77,7 +82,10 @@ public class OrderController {
         User currentUser = userService.getUserByUsername(principal.getName()).orElseThrow();
         List<Order> historyList = orderService.getOrderHistoryByuserId(currentUser.getId());
 
+        List<Address> userAddresses = addressDao.findByUserId(currentUser.getId()); //+++
+
         model.addAttribute("orders", historyList);
+        model.addAttribute("userAddresses", userAddresses);
 
         model.addAttribute("loggedInUser", principal.getName());
         model.addAttribute("userRole", currentUser.getRole().name());

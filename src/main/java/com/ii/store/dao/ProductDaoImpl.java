@@ -1,5 +1,6 @@
 package com.ii.store.dao;
 
+import com.ii.store.exception.DatabaseException;
 import com.ii.store.model.Category;
 import com.ii.store.model.Product;
 import com.ii.store.util.ConnectionPool;
@@ -57,6 +58,8 @@ public class ProductDaoImpl implements ProductDao {
             }
         } catch (SQLException exc) {
             logger.error("Failed to retrieve paginated products. Offset: {}, limit: {}", offset, limit, exc);
+
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -80,6 +83,8 @@ public class ProductDaoImpl implements ProductDao {
             }
         } catch (SQLException exc) {
             logger.error("Failed to calculate total products count", exc);
+
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -120,6 +125,8 @@ public class ProductDaoImpl implements ProductDao {
             }
         } catch (SQLException exc) {
             logger.error("Failed to save product: {}", product.getName(), exc);
+
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -152,12 +159,13 @@ public class ProductDaoImpl implements ProductDao {
             return statement.executeUpdate() > 0;
         } catch (SQLException exc) {
             logger.error("Failed to update product with ID: {}", product.getId(), exc);
+
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
             }
         }
-        return false;
     }
 
     /**
@@ -216,6 +224,8 @@ public class ProductDaoImpl implements ProductDao {
             }
         } catch (SQLException exc) {
             logger.error("Error occurred while searching for product with ID: {}", id, exc);
+
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);

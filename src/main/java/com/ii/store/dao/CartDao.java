@@ -15,7 +15,7 @@ public interface CartDao {
      * @param userId the unique identifier of the user
      * @return the active cart populated with items
      */
-    Cart findOrCreateCartByUserId(Long userId);
+    Cart findOrCreateCartByUserId(final Long userId);
 
     /**
      * Adds a product to the user's persistent database shopping cart.
@@ -26,7 +26,7 @@ public interface CartDao {
      * @param quantity  the quantity to add
      * @return true if successfully saved, false otherwise
      */
-    boolean addItemToCart(Long cartId, Long productId, int quantity);
+    boolean addItemToCart(final Long cartId, final Long productId, final int quantity);
 
     /**
      * Removes a specific item from the database cart table entirely.
@@ -34,7 +34,7 @@ public interface CartDao {
      * @param cartItemId the unique primary key of the row in cart_items table
      * @return true if successfully deleted, false otherwise
      */
-    boolean removeItemFromCart(Long cartItemId);
+    boolean removeItemFromCart(final Long cartItemId);
 
     /**
      * Destroys all items within the specified cart row.
@@ -43,5 +43,5 @@ public interface CartDao {
      * @param cartId the unique primary key of the target cart to purge
      * @return true if the cart was cleared, false otherwise
      */
-    boolean clearCart(Long cartId);
+    boolean clearCart(final Long cartId);
 }

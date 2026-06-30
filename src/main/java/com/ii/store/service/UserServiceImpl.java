@@ -1,6 +1,7 @@
 package com.ii.store.service;
 
 import com.ii.store.dao.UserDao;
+import com.ii.store.exception.UserBlockedException;
 import com.ii.store.model.Role;
 import com.ii.store.model.User;
 import org.slf4j.Logger;
@@ -22,20 +23,13 @@ import java.util.Optional;
 public class UserServiceImpl implements UserService {
 
     private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
-    private final UserDao userDao;
 
     @Autowired
     @org.springframework.context.annotation.Lazy
     private PasswordEncoder passwordEncoder;
 
-    /**
-     * Constructs the user service with required DAO and encryption beans.
-     *
-     * @param userDao         the data access object for user records
-     */
-    public UserServiceImpl(final UserDao userDao) {
-        this.userDao = userDao;
-    }
+    @Autowired
+    private UserDao userDao;
 
     /**
      * {@inheritDoc}
@@ -44,7 +38,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean registerUser(final User user) {
         if (user == null || user.getPassword() == null) {
-            return false;
+            throw new UserBlockedException("User register failed");
         }
 
         logger.info("Registering a new customer account into the system: {}", user.getUserName());
@@ -106,13 +100,16 @@ public class UserServiceImpl implements UserService {
         User user = userDao.findByUserName(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Database lookup failed. Username not found: " + username));
 
-        boolean isAccountNonLocked = user.isActive();
+        if (!user.isActive()) {
+            logger.warn("Authentication rejected: account '{}' is administratively blocked.", username);
+            throw new UserBlockedException("Access denied: user account '" + username + "' is currently blocked by administrator.");
+        }
 
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUserName())
                 .password(user.getPassword())
                 .authorities(AuthorityUtils.createAuthorityList("ROLE_" + user.getRole().name()))
-                .accountLocked(!isAccountNonLocked)
+                .accountLocked(false) //!isAccountNonLocked
                 .disabled(false)
                 .credentialsExpired(false)
                 .accountExpired(false)

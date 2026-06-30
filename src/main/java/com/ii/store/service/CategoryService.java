@@ -4,6 +4,7 @@ import com.ii.store.dao.CategoryDao;
 import com.ii.store.model.Category;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,11 +17,9 @@ import java.util.List;
 public class CategoryService {
 
     private static final Logger logger = LoggerFactory.getLogger(CategoryService.class);
-    private final CategoryDao categoryDao;
 
-    public CategoryService(CategoryDao categoryDao) {
-        this.categoryDao = categoryDao;
-    }
+    @Autowired
+    private CategoryDao categoryDao;
 
     /**
      * Collects the complete listing collection of active categories.
@@ -38,7 +37,7 @@ public class CategoryService {
      * @param id the core tracking search criteria variable parameter.
      * @return the resolved model data node element object, or null if missing.
      */
-    public Category getCategoryById(Long id) {
+    public Category getCategoryById(final Long id) {
         logger.info("Service request received to find category by ID: {}", id);
         if (id == null) {
             logger.error("Failed to fetch category: Provided ID parameter is null.");
@@ -46,5 +45,4 @@ public class CategoryService {
         }
         return categoryDao.getById(id);
     }
-
 }

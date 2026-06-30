@@ -28,14 +28,6 @@ public class AuthController {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthController.class);
 
-
-//    /**
-//     * Injects the underlying core user service implementation.
-//     */
-//    public AuthController(final UserService userService) {
-//        this.userService = userService;
-//    }
-
     /**
      * Redirects the root web request to the explicit login URL path.
      *

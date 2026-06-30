@@ -136,13 +136,30 @@
 
         <p><strong th:text="#{admin.order.total}">Сумма к оплате:</strong> <span th:text="'$' + ${order.totalPrice}" style="color: #28a745; font-weight: bold;">$54.49</span></p>
 
-        <!--        <div class="meta-line"><span class="meta-label">Сумма к оплате:</span> <span style="font-weight: bold; color: #28a745;" th:text="'$' + ${#numbers.formatDecimal(order.totalPrice, 1, 2)}">$114.47</span></div>-->
-        </div>
+        <!-- Вывод адреса доставки для администратора с поддержкой языков (RU/EN) -->
+        <p style="margin-top: 15px; font-size: 16px; color: #2d3748;">
+            <span th:if="${#locale.language == 'ru'}"><strong>Адрес доставки:</strong></span>
+            <span th:unless="${#locale.language == 'ru'}"><strong>Delivery Address:</strong></span>
+            <br/>
+
+            <span th:if="${not #lists.isEmpty(userAddresses)}">
+        <!-- Отображаем первый доступный сохраненный адрес пользователя -->
+        <span th:text="${userAddresses[0].city} + ', ' + ${userAddresses[0].street} + ' ' + ${userAddresses[0].building} + '-' + ${userAddresses[0].apartment}"></span>
+        <br/>
+        <small style="color: #718096;" th:text="${#locale.language == 'ru' ? 'Тел: ' + userAddresses[0].phone : 'Tel: ' + userAddresses[0].phone}"></small>
+    </span>
+
+            <span th:if="${#lists.isEmpty(userAddresses)}" style="color: #e53e3e; font-style: italic;">
+        <span th:if="${#locale.language == 'ru'}">Адрес не указан пользователем</span>
+        <span th:unless="${#locale.language == 'ru'}">No address provided by user</span>
+    </span>
+        </p>
+
+    </div>
     </div>
 
     <h4 th:text="#{admin.order.items.header}">Состав заказа (Товары)</h4>
 
-    <!-- ИСПРАВЛЕНО: Полный переход на независимую от табличных тегов блочную модель вывода -->
     <div class="order-items-list">
         <!-- Заглушка, если список пуст -->
         <div th:if="${#lists.isEmpty(order.items)}" style="text-align: center; color: #718096; padding: 15px;">

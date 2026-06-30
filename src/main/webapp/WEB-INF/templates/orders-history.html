@@ -153,6 +153,41 @@
 
     <!-- Dynamic iteration map bound to active user orders history -->
     <!-- Находим блок цикла по заказам и меняем поля на актуальные -->
+<!--    <div th:each="order : ${orders}" class="order-card">-->
+
+<!--        <div class="order-header">-->
+<!--            <div>-->
+<!--                <span th:if="${#locale.language == 'ru'}" th:text="'Заказ №' + ${order.id}">Заказ №0</span>-->
+<!--                <span th:unless="${#locale.language == 'ru'}" th:text="'Order #' + ${order.id}">Order #0</span>-->
+<!--            </div>-->
+<!--            &lt;!&ndash; ИСПРАВЛЕНО: заменено orderDate на createdAt &ndash;&gt;-->
+<!--            <div th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy HH:mm')}">01-01-2026 00:00</div>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Вложенный список товаров текущего заказа &ndash;&gt;-->
+<!--        <div class="order-items-list">-->
+<!--            &lt;!&ndash; ИСПРАВЛЕНО: заменено order.orderItems на order.items &ndash;&gt;-->
+<!--            <div th:each="item : ${order.items}" class="order-item-row">-->
+<!--                <div class="item-name" th:text="#{__${'product.' + item.product.id + '.name'}__}">Product Name</div>-->
+<!--                <div class="item-meta">-->
+<!--                    <span th:text="${item.quantity} + ' x $' + ${item.product.price}">1 x $0.00</span>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--        <div class="order-footer">-->
+<!--            <div class="order-status">-->
+<!--                <span th:text="#{order.status.__${order.status}__}">Статус</span>-->
+<!--            </div>-->
+
+<!--            <div class="order-total">-->
+<!--                <span th:if="${#locale.language == 'ru'}" th:text="'Итого: $' + ${order.totalPrice}">Итого: $0.00</span>-->
+<!--                <span th:unless="${#locale.language == 'ru'}" th:text="'Total: $' + ${order.totalPrice}">Total: $0.00</span>-->
+<!--            </div>-->
+<!--        </div>-->
+
+<!--    </div>-->
+    <!-- Dynamic iteration map bound to active user orders history -->
     <div th:each="order : ${orders}" class="order-card">
 
         <div class="order-header">
@@ -160,13 +195,11 @@
                 <span th:if="${#locale.language == 'ru'}" th:text="'Заказ №' + ${order.id}">Заказ №0</span>
                 <span th:unless="${#locale.language == 'ru'}" th:text="'Order #' + ${order.id}">Order #0</span>
             </div>
-            <!-- ИСПРАВЛЕНО: заменено orderDate на createdAt -->
             <div th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy HH:mm')}">01-01-2026 00:00</div>
         </div>
 
         <!-- Вложенный список товаров текущего заказа -->
         <div class="order-items-list">
-            <!-- ИСПРАВЛЕНО: заменено order.orderItems на order.items -->
             <div th:each="item : ${order.items}" class="order-item-row">
                 <div class="item-name" th:text="#{__${'product.' + item.product.id + '.name'}__}">Product Name</div>
                 <div class="item-meta">
@@ -175,14 +208,29 @@
             </div>
         </div>
 
-        <div class="order-footer">
-            <div class="order-status">
-                <span th:text="#{order.status.__${order.status}__}">Статус</span>
+        <div class="order-footer" style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #edf2f7; padding-top: 10px; margin-top: 10px;">
+
+            <!-- БЫСТРОЕ ИСПРАВЛЕНИЕ: Вывод адреса доставки для текущего заказа -->
+            <div class="order-delivery-address" th:if="${not #lists.isEmpty(userAddresses)}" style="font-size: 14px; color: #4a5568; text-align: left; max-width: 50%;">
+                <strong th:if="${#locale.language == 'ru'}">Адрес доставки:</strong>
+                <strong th:unless="${#locale.language == 'ru'}">Delivery Address:</strong>
+                <br/>
+                <!-- Берем первый адрес из списка сохраненных адресов пользователя -->
+                <span th:text="${userAddresses[0].city} + ', ' + ${userAddresses[0].street} + ' ' + ${userAddresses[0].building} + '-' + ${userAddresses[0].apartment}"></span>
+                <br/>
+                <small style="color: #718096;" th:text="'Tel: ' + ${userAddresses[0].phone}"></small>
             </div>
 
-            <div class="order-total">
-                <span th:if="${#locale.language == 'ru'}" th:text="'Итого: $' + ${order.totalPrice}">Итого: $0.00</span>
-                <span th:unless="${#locale.language == 'ru'}" th:text="'Total: $' + ${order.totalPrice}">Total: $0.00</span>
+            <!-- Правая часть футера со статусом и ценой -->
+            <div style="text-align: right;">
+                <div class="order-status" style="margin-bottom: 5px;">
+                    <span th:text="#{order.status.__${order.status}__}">Статус</span>
+                </div>
+
+                <div class="order-total">
+                    <span th:if="${#locale.language == 'ru'}" th:text="'Итого: $' + ${order.totalPrice}">Итого: $0.00</span>
+                    <span th:unless="${#locale.language == 'ru'}" th:text="'Total: $' + ${order.totalPrice}">Total: $0.00</span>
+                </div>
             </div>
         </div>
 

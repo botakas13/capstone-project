@@ -20,7 +20,7 @@ public interface AddressDao {
      * @param address the granular address entity to save
      * @return true if successfully saved, false otherwise
      */
-    boolean save(Address address);
+    boolean save(final Address address);
 
     /**
      * Retrieves all saved shipping addresses for a specific customer.
@@ -29,7 +29,7 @@ public interface AddressDao {
      * @param userId the unique identifier of the user
      * @return a list of addresses belonging to the user
      */
-    List<Address> findByUserId(Long userId);
+    List<Address> findByUserId(final Long userId);
 
     /**
      * Finds a specific address record by its unique primary key.
@@ -37,5 +37,5 @@ public interface AddressDao {
      * @param contactId the unique primary key of the address record
      * @return an Optional containing the found address, or empty if not found
      */
-    Optional<Address> findById(Long contactId);
+    Optional<Address> findById(final Long contactId);
 }

@@ -24,5 +24,5 @@ public interface CategoryDao {
      * @param id the unique integer identifier of the target category.
      * @return the matched {@link Category} instance mapped from the database row.
      */
-    Category getById(Long id);
+    Category getById(final Long id);
 }

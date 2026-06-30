@@ -45,6 +45,7 @@ import java.util.Properties;
 @ComponentScan(basePackages = "com.ii.store")
 @PropertySource("classpath:application.properties")
 public class WebConfig implements WebMvcConfigurer, InitializingBean, DisposableBean {
+
     private final ServletContext servletContext;
     private static final Logger logger = LoggerFactory.getLogger(WebConfig.class);
 
@@ -84,7 +85,8 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
         resolver.setSuffix(".html");
         resolver.setTemplateMode("HTML");
         resolver.setCharacterEncoding("UTF-8");
-        resolver.setCacheable(false); //++
+        resolver.setCacheable(false);
+
         return resolver;
     }
 
@@ -98,6 +100,7 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
         SpringTemplateEngine engine = new SpringTemplateEngine();
         engine.setTemplateResolver(templateResolver());
         engine.setMessageSource(messageSource());
+
         return engine;
     }
 
@@ -111,6 +114,7 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
         ThymeleafViewResolver resolver = new ThymeleafViewResolver();
         resolver.setTemplateEngine(templateEngine());
         resolver.setCharacterEncoding("UTF-8");
+
         return resolver;
     }
 
@@ -124,16 +128,17 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
         ReloadableResourceBundleMessageSource source = new ReloadableResourceBundleMessageSource();
         source.setBasename("classpath:i18n/messages");
         source.setDefaultEncoding("UTF-8");
-        source.setCacheSeconds(0); // Отключаем кэш для моментального обновления
+        source.setCacheSeconds(0);
+
         return source;
     }
 
     @Bean
     public LocaleResolver localeResolver() {
         CookieLocaleResolver resolver = new CookieLocaleResolver();
-        resolver.setDefaultLocale(java.util.Locale.ENGLISH); // Язык по умолчанию, если ничего не выбрано
-        resolver.setCookieName("client-language");          // Имя куки для хранения языка
-        resolver.setCookieMaxAge(3600 * 24 * 30);            // Хранить куку 30 дней
+        resolver.setDefaultLocale(java.util.Locale.ENGLISH);
+        resolver.setCookieName("client-language");
+        resolver.setCookieMaxAge(3600 * 24 * 30);
         return resolver;
     }
 
@@ -146,6 +151,7 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
     public LocaleChangeInterceptor localeChangeInterceptor() {
         LocaleChangeInterceptor interceptor = new LocaleChangeInterceptor();
         interceptor.setParamName("lang");
+
         return interceptor;
     }
 
@@ -160,7 +166,7 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
      * @param registry the interceptor registry container
      */
     @Override
-    public void addInterceptors(InterceptorRegistry registry) {
+    public void addInterceptors(final InterceptorRegistry registry) {
         registry.addInterceptor(localeChangeInterceptor());
     }
 
@@ -214,5 +220,4 @@ public class WebConfig implements WebMvcConfigurer, InitializingBean, Disposable
     public CheckoutController checkoutController(CartService cartService, UserService userService, OrderService orderService) {
         return new CheckoutController(cartService, userService, orderService);
     }
-
 }

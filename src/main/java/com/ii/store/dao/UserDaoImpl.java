@@ -1,5 +1,6 @@
 package com.ii.store.dao;
 
+import com.ii.store.exception.DatabaseException;
 import com.ii.store.model.Role;
 import com.ii.store.model.User;
 import com.ii.store.util.ConnectionPool;
@@ -40,7 +41,8 @@ public class UserDaoImpl implements UserDao {
             return statement.executeUpdate() > 0;
         } catch (SQLException exc) {
             logger.error("Failed to save user with username: {}", user.getUserName(), exc);
-            return false;
+
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) { //гарантированный возврат соединения в кастомный пул
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -75,6 +77,8 @@ public class UserDaoImpl implements UserDao {
             }
         } catch (SQLException exc) {
             logger.error("Error occurred while searching for username: {}", userName, exc);
+
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -107,7 +111,8 @@ public class UserDaoImpl implements UserDao {
             return isUpdated;
         } catch (SQLException exc) {
             logger.error("Failed to execute updateActiveStatus query for user ID: {}", userId, exc);
-            return false;
+
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -125,7 +130,7 @@ public class UserDaoImpl implements UserDao {
         Connection connection = ConnectionPool.getInstance().getConnection();
 
         try (PreparedStatement statement = connection.prepareStatement(sql);
-        ResultSet resultSet = statement.executeQuery()) {
+             ResultSet resultSet = statement.executeQuery()) {
 
             while (resultSet.next()) {
                 User user = new User.Builder()
@@ -142,6 +147,8 @@ public class UserDaoImpl implements UserDao {
             logger.info("Successfully retrieved {} users fro the database.", users.size());
         } catch (SQLException exc) {
             logger.error("Failed to fetch al users for administrative monitor", exc);
+
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);

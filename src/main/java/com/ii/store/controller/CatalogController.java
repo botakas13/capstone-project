@@ -6,6 +6,7 @@ import com.ii.store.service.ProductService;
 import com.ii.store.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,15 +22,13 @@ import java.util.Optional;
 @Controller
 public class CatalogController {
 
-    private static final Logger logger = LoggerFactory.getLogger(CatalogController.class);
-    private final ProductService productService;
-    private final UserService userService;
+    @Autowired
+    private UserService userService;
 
-    // 2. ИЗМЕНЯЕМ КОНСТРУКТОР: внедряем оба сервиса одновременно
-    public CatalogController(final ProductService productService, final UserService userService) {
-        this.productService = productService;
-        this.userService = userService;
-    }
+    @Autowired
+    private ProductService productService;
+
+    private static final Logger logger = LoggerFactory.getLogger(CatalogController.class);
 
     /**
      * Renders the product storefront grid with built-in data pagination.

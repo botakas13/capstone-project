@@ -7,6 +7,7 @@ import com.ii.store.model.*;
 import com.ii.store.util.ConnectionPool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.*;
@@ -22,14 +23,28 @@ public class OrderServiceImpl implements OrderService {
 
     private static final Logger logger = LoggerFactory.getLogger(OrderServiceImpl.class);
 
-    private final OrderDao orderDao;
-    private final CartDao cartDao; // Внедряем для очистки таблиц корзины после оплаты
+    @Autowired
+    private OrderDao orderDao;
 
-    public OrderServiceImpl(final OrderDao orderDao, final CartDao cartDao) {
-        this.orderDao = orderDao;
-        this.cartDao = cartDao;
-    }
+    @Autowired
+    private CartDao cartDao;
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * This core implementation evaluates the shopping cart state, performs a strict
+     * 16-digit cryptographic regex verification on the target credit card sequence,
+     * calculates the cumulative price matrix dynamically, maps nested items,
+     * and guarantees a atomic database purge of the session cart entries upon success.
+     * </p>
+     *
+     * @param userId            {@inheritDoc}
+     * @param cart              {@inheritDoc}
+     * @param deliveryAddressId {@inheritDoc}
+     * @param cardNumber        {@inheritDoc}
+     * @return {@inheritDoc}
+     * @throws IllegalArgumentException if the credit card sequence does not match the 16-digit layout pattern
+     */
     @Override
     public boolean createFinalOrder(final Long userId, final Cart cart, final Long deliveryAddressId, final String cardNumber) {
         if (cart == null || cart.getItems() == null || cart.getItems().isEmpty()) {
@@ -37,7 +52,7 @@ public class OrderServiceImpl implements OrderService {
             return false;
         }
 
-        if (cardNumber == null || !cardNumber.matches("^\\\\d{16}$")) {
+        if (cardNumber == null || !cardNumber.matches("^\\d{16}$")) { //--\\
             logger.error("Payment transaction failed: Card number format is invalid. Must be exactly 16 digits.");
             throw new IllegalArgumentException("Invalid credit cart format. Payment rejected.");
         }
@@ -50,7 +65,7 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = new Order.Builder()
                 .userId(userId)
-                .status(OrderStatus.PAID) // После валидации карты заказ автоматически переходит в PAID
+                .status(OrderStatus.PAID)
                 .deliveryAddressId(deliveryAddressId)
                 .totalPrice(finalTotalPrice)
                 .build();
@@ -77,14 +92,26 @@ public class OrderServiceImpl implements OrderService {
         return false;
     }
 
-
+    /**
+     * {@inheritDoc}
+     * Delogates the lookup processing directly to the persistent JDBC layer mapping interface.
+     *
+     * @param userId {@inheritDoc}
+     * @return {@inheritDoc}
+     */
     @Override
     public List<Order> getOrderHistoryByuserId(final Long userId) {
         logger.info("Retrieving localized historical purchase streams for user ID: {}", userId);
         return orderDao.fetchCustomerOrderHistory(userId);
-        // return orderDao.findByUserId(userId);
     }
 
+    /**
+     * {@inheritDoc}
+     * Executes state transition updates converting active order flows into the RETURNED state.
+     *
+     * @param orderId {@inheritDoc}
+     * @return {@inheritDoc}
+     */
     @Override
     public boolean requestProductReturn(final Long orderId) {
         logger.info("User requested return policy execution for finalized order tracking ID: {}", orderId);
@@ -92,13 +119,46 @@ public class OrderServiceImpl implements OrderService {
 
     }
 
+    /**
+     * {@inheritDoc}
+     * Extracts administrative master visibility tracking logs across all system domains.
+     *
+     * @return {@inheritDoc}
+     */
     @Override
     public List<Order> getAllGlobalOrders() {
         logger.info("Administrative lookup triggered: extracting all system transaction orders.");
         return orderDao.findAll();
     }
 
-
+    /**
+     * {@inheritDoc}
+     * <p>
+     * This robust transactional implementation executes an atomic multi-table checkout workflow
+     * using manual JDBC transaction management. The sequence explicitly coordinates:
+     * </p>
+     * <ul>
+     *   <li>Persisting the shipping destination coordinates into the {@code addresses} table.</li>
+     *   <li>Generating a secure mock transaction ID and recording the invoice token within the {@code payments} table.</li>
+     *   <li>Allocating the core order reference linked to both the address and payment primary identity keys.</li>
+     *   <li>Iterating through active database shopping cart contents while enforcing strict warehouse inventory stock verification.</li>
+     *   <li>Migrating individual items to the persistent purchase logs and decrements live stock levels.</li>
+     *   <li>Flushing and purging the relational database session cart entries upon full transaction success.</li>
+     * </ul>
+     * <p>
+     * If any part of the execution throws a {@link SQLException} or fails validation (e.g., insufficient stock),
+     * a complete database rollback is initiated automatically to maintain relational data integrity.
+     * </p>
+     *
+     * @param userId    {@inheritDoc}
+     * @param cartId    {@inheritDoc}
+     * @param phone     {@inheritDoc}
+     * @param city      {@inheritDoc}
+     * @param street    {@inheritDoc}
+     * @param building  {@inheritDoc}
+     * @param totalSum  {@inheritDoc}
+     * @return true if the entire payment pipeline and checkout modifications commit successfully, false otherwise
+     */
     @Override
     public boolean processOrderPayment(final Long userId, final Long cartId,
                                        final String phone, final String city,
@@ -117,9 +177,8 @@ public class OrderServiceImpl implements OrderService {
         boolean success = false;
 
         try {
-            connection.setAutoCommit(false); // Compliance requirement: manual transaction boundary block matching
+            connection.setAutoCommit(false);
 
-            // Step 1: Save target shipping address records context
             long addressId;
             try (PreparedStatement addrStmt = connection.prepareStatement(insertAddressSql, Statement.RETURN_GENERATED_KEYS)) {
                 addrStmt.setLong(1, userId);
@@ -134,7 +193,6 @@ public class OrderServiceImpl implements OrderService {
                 }
             }
 
-            // Step 2: Spin unique operational key and commit payment records tracking logs
             long paymentId;
             String mockTxId = "TX-" + System.currentTimeMillis() + "-" + userId;
             try (PreparedStatement payStmt = connection.prepareStatement(insertPaymentSql, Statement.RETURN_GENERATED_KEYS)) {
@@ -147,7 +205,6 @@ public class OrderServiceImpl implements OrderService {
                 }
             }
 
-            // Step 3: Instantiate core historical order head records entries
             long orderId;
             try (PreparedStatement ordStmt = connection.prepareStatement(insertOrderSql, Statement.RETURN_GENERATED_KEYS)) {
                 ordStmt.setLong(1, userId);
@@ -161,7 +218,6 @@ public class OrderServiceImpl implements OrderService {
                 }
             }
 
-            // Step 4: Extract items and assert boundaries against warehouse inventory metrics
             try (PreparedStatement fetchItemsStmt = connection.prepareStatement(fetchCartItemsSql)) {
                 fetchItemsStmt.setLong(1, cartId);
                 try (ResultSet cartRs = fetchItemsStmt.executeQuery()) {
@@ -171,12 +227,10 @@ public class OrderServiceImpl implements OrderService {
                         double priceAtPurchase = cartRs.getDouble("price");
                         int stockQty = cartRs.getInt("stock_quantity");
 
-                        // Business rule matching boundary protection: block purchase if item stock drops below requirements
                         if (stockQty < purchaseQty) {
                             throw new SQLException("Insufficient warehouse stock allocations for Product ID: " + prodId);
                         }
 
-                        // Step 4A: Map items safely into historical line item logs
                         try (PreparedStatement itemInstStmt = connection.prepareStatement(insertOrderItemSql)) {
                             itemInstStmt.setLong(1, orderId);
                             itemInstStmt.setLong(2, prodId);
@@ -185,7 +239,6 @@ public class OrderServiceImpl implements OrderService {
                             itemInstStmt.executeUpdate();
                         }
 
-                        // Step 4B: Re-adjust physical stock values inside catalog layers
                         try (PreparedStatement stockUpdStmt = connection.prepareStatement(updateStockSql)) {
                             stockUpdStmt.setInt(1, stockQty - purchaseQty);
                             stockUpdStmt.setLong(2, prodId);
@@ -195,18 +248,17 @@ public class OrderServiceImpl implements OrderService {
                 }
             }
 
-            // Step 5: Flush volatile active basket states
             try (PreparedStatement flushStmt = connection.prepareStatement(clearCartSql)) {
                 flushStmt.setLong(1, cartId);
                 flushStmt.executeUpdate();
             }
 
-            connection.commit(); // Structural transaction context flush committed to schemas
+            connection.commit();
             success = true;
 
         } catch (SQLException exc) {
             try {
-                connection.rollback(); // Safe automated manual recovery context routing triggers
+                connection.rollback();
             } catch (SQLException rlbExc) {
                 logger.error("Relational transaction fallback recovery failure context lost", rlbExc);
             }
@@ -218,5 +270,15 @@ public class OrderServiceImpl implements OrderService {
             }
         }
         return success;
+    }
+
+    /**
+     * Helper protected gateway factory method dedicated to fetching database connection
+     * instances directly from the centralized connection storage manager pool.
+     *
+     * @return an open thread-safe {@link Connection} object allocated by the application pool manager
+     */
+    protected Connection obtainDatabaseConnection() { //++
+        return ConnectionPool.getInstance().getConnection();
     }
 }

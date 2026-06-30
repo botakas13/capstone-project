@@ -84,18 +84,18 @@
 
     <h2 class="form-title" th:text="#{admin.catalog.edit.heading}">Edit Product Details</h2>
 
-    <!-- ИСПРАВЛЕНО: Убран th:object, форма отправляет чистые параметры по адресу /admin/catalog/edit -->
     <form th:action="@{/admin/catalog/edit}" method="post">
 
         <!-- Mandatory hidden tracking flag allowing the database to target the precise ID -->
-        <!-- ИСПРАВЛЕНО: Используется th:value вместо th:field -->
         <input type="hidden" th:value="${product.id}" name="id" />
+
+        <!-- ИСПРАВЛЕНО: Скрытое поле перехватывает backPage из URL и отправляет его в контроллер при нажатии Save Changes -->
+        <input type="hidden" name="backPage" th:value="${param.backPage != null ? param.backPage : 1}" />
 
         <!-- Product Name Input Field -->
         <div class="form-group">
             <label th:text="#{admin.catalog.edit.name.label}">Product Name:</label>
-            <input type="text" th:value="#{__${'product.' + product.id + '.name'}__}">
-<!--            Product Name required />-->
+            <input type="text" th:value="#{__${'product.' + product.id + '.name'}__}" name="name" required class="form-control" />
         </div>
 
         <!-- Product Base Pricing Input Field -->
@@ -115,26 +115,78 @@
             <label th:text="#{admin.catalog.edit.category.label}">Category:</label>
             <select name="categoryId" required style="background-color: white; width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 4px;">
                 <option value="" disabled th:selected="${product.category == null}">-- Select Category --</option>
-
-                <!-- ИСПРАВЛЕНО: Добавлена мультиязычная поддержка и сплиттер для отсечения приставок _ru/_en -->
-                <!-- ИСПРАВЛЕНО: Добавлен индекс, чтобы Thymeleaf брал первое слово из массива до знака "_" -->
                 <option th:each="cat : ${categories}"
                         th:value="${cat.id}"
                         th:text="#{__${'category.' + #strings.toLowerCase(#strings.arraySplit(cat.name, '_')[0])}__}"
                         th:selected="${product.category != null && product.category.id == cat.id}">
                     Category Name
                 </option>
-
             </select>
         </div>
 
         <!-- Trigger action to persist state changes -->
         <div style="margin-top: 30px;">
             <button type="submit" class="btn-submit" th:text="#{admin.catalog.edit.save}">Save Changes</button>
-            <a th:href="@{/admin/catalog}" class="btn-cancel" th:text="#{admin.catalog.edit.cancel}">Cancel</a>
+
+            <!-- ИСПРАВЛЕНО: Если админ передумал редактировать и нажал Cancel, мы возвращаем его на ту же страницу пагинации -->
+            <a th:href="@{/admin/catalog(page=${param.backPage != null ? param.backPage : 1})}"
+               class="btn-cancel"
+               th:text="#{admin.catalog.edit.cancel}">Cancel</a>
         </div>
 
     </form>
+
+
+    <!--    <form th:action="@{/admin/catalog/edit}" method="post">-->
+
+<!--        &lt;!&ndash; Mandatory hidden tracking flag allowing the database to target the precise ID &ndash;&gt;-->
+<!--        <input type="hidden" th:value="${product.id}" name="id" />-->
+
+<!--        &lt;!&ndash; Product Name Input Field &ndash;&gt;-->
+<!--        <div class="form-group">-->
+<!--            <label th:text="#{admin.catalog.edit.name.label}">Product Name:</label>-->
+<!--            &lt;!&ndash; ИСПРАВЛЕНО: Возвращен атрибут name="name" и корректно закрыт тег input &ndash;&gt;-->
+<!--            <input type="text" th:value="#{__${'product.' + product.id + '.name'}__}" name="name" required class="form-control" />-->
+<!--        </div>-->
+
+
+<!--        &lt;!&ndash; Product Base Pricing Input Field &ndash;&gt;-->
+<!--        <div class="form-group">-->
+<!--            <label th:text="#{admin.catalog.edit.price.label}">Price ($):</label>-->
+<!--            <input type="number" step="0.01" th:value="${product.price}" name="price" required />-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Product Quantity Inventory Input Field &ndash;&gt;-->
+<!--        <div class="form-group">-->
+<!--            <label th:text="#{admin.catalog.edit.stock.label}">Stock Quantity:</label>-->
+<!--            <input type="number" th:value="${product.stockQuantity}" name="stockQuantity" required />-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Category Dropdown Field &ndash;&gt;-->
+<!--        <div class="form-group">-->
+<!--            <label th:text="#{admin.catalog.edit.category.label}">Category:</label>-->
+<!--            <select name="categoryId" required style="background-color: white; width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 4px;">-->
+<!--                <option value="" disabled th:selected="${product.category == null}">&#45;&#45; Select Category &#45;&#45;</option>-->
+
+<!--                &lt;!&ndash; ИСПРАВЛЕНО: Добавлена мультиязычная поддержка и сплиттер для отсечения приставок _ru/_en &ndash;&gt;-->
+<!--                &lt;!&ndash; ИСПРАВЛЕНО: Добавлен индекс, чтобы Thymeleaf брал первое слово из массива до знака "_" &ndash;&gt;-->
+<!--                <option th:each="cat : ${categories}"-->
+<!--                        th:value="${cat.id}"-->
+<!--                        th:text="#{__${'category.' + #strings.toLowerCase(#strings.arraySplit(cat.name, '_')[0])}__}"-->
+<!--                        th:selected="${product.category != null && product.category.id == cat.id}">-->
+<!--                    Category Name-->
+<!--                </option>-->
+
+<!--            </select>-->
+<!--        </div>-->
+
+<!--        &lt;!&ndash; Trigger action to persist state changes &ndash;&gt;-->
+<!--        <div style="margin-top: 30px;">-->
+<!--            <button type="submit" class="btn-submit" th:text="#{admin.catalog.edit.save}">Save Changes</button>-->
+<!--            <a th:href="@{/admin/catalog}" class="btn-cancel" th:text="#{admin.catalog.edit.cancel}">Cancel</a>-->
+<!--        </div>-->
+
+<!--    </form>-->
 </div>
 
 

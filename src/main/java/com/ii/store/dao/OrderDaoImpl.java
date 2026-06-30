@@ -1,5 +1,6 @@
 package com.ii.store.dao;
 
+import com.ii.store.exception.DatabaseException;
 import com.ii.store.model.Order;
 import com.ii.store.model.OrderItem;
 import com.ii.store.model.OrderStatus;
@@ -34,7 +35,7 @@ public class OrderDaoImpl implements OrderDao {
         Connection connection = ConnectionPool.getInstance().getConnection();
 
         try {
-            connection.setAutoCommit(false); //// Вкл ручное управление транзакцией
+            connection.setAutoCommit(false);
             try (PreparedStatement orderStmt = connection.prepareStatement(orderSql, Statement.RETURN_GENERATED_KEYS)) {
                 orderStmt.setLong(1, order.getUserId());
                 orderStmt.setString(2, order.getStatus().name());
@@ -79,7 +80,9 @@ public class OrderDaoImpl implements OrderDao {
                 logger.error("Critical error during database transaction rollback", rollback);
             }
             logger.error("Failed to save order  for user ID: {}", exc);
-            return false;
+
+            throw new DatabaseException(exc);
+
         } finally {
             if (connection != null) {
                 try {
@@ -118,6 +121,9 @@ public class OrderDaoImpl implements OrderDao {
             }
         } catch (SQLException exc) {
             logger.error("Failed to retrieve order history for user ID: {}", userId, exc);
+
+            throw new DatabaseException(exc);
+
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -133,8 +139,6 @@ public class OrderDaoImpl implements OrderDao {
     public List<Order> findAll() {
         String sql = "SELECT * FROM orders ORDER BY created_at DESC";
         String itemsSql = "SELECT * FROM order_items WHERE order_id = ?";
-//                "SELECT oi.*, p.price, p.product_id FROM order_items oi " +
-//                "JOIN products p ON oi.product_id = p.product_id WHERE oi.order_id = ?";
 
         List<Order> orders = new ArrayList<>();
         Connection connection = ConnectionPool.getInstance().getConnection();
@@ -165,119 +169,120 @@ public class OrderDaoImpl implements OrderDao {
                         }
                     }
                 } catch (SQLException itemExc) {
-                    // Если упали тут — пишем в лог, но цикл while продолжает работать!
                     logger.error("Error loading items for order ID: " + orderId, itemExc);
                 }
-
-
                 Order order = new Order.Builder()
-                            .id(orderId)//resultSet.getLong("order_id")
-                            .userId(resultSet.getLong("user_id"))
-                            .status(OrderStatus.valueOf(resultSet.getString("status")))
-                            .totalPrice(resultSet.getDouble("price_order"))
-                            .createdAt(resultSet.getTimestamp("created_at").toLocalDateTime())
-                            .items(items)
-                            .build();
-                    orders.add(order);
-                }
-            } catch(SQLException exc){
-                logger.error("Failed to fetch all orders for admin monitoring", exc);
-            } finally{
-                if (connection != null) {
-                    ConnectionPool.getInstance().releaseConnection(connection);
-                }
+                        .id(orderId)
+                        .userId(resultSet.getLong("user_id"))
+                        .status(OrderStatus.valueOf(resultSet.getString("status")))
+                        .totalPrice(resultSet.getDouble("price_order"))
+                        .createdAt(resultSet.getTimestamp("created_at").toLocalDateTime())
+                        .items(items)
+                        .build();
+                orders.add(order);
             }
-            return orders;
-        }
+        } catch (SQLException exc) {
+            logger.error("Failed to fetch all orders for admin monitoring", exc);
 
-        @Override
-        public boolean updateStatus ( final Long orderId, String status){
-            String sql = "UPDATE orders SET status = ? WHERE order_id = ?";
-            Connection connection = ConnectionPool.getInstance().getConnection();
+            throw new DatabaseException(exc);
 
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, status);
-                statement.setLong(2, orderId);
-
-                return statement.executeUpdate() > 0;
-            } catch (SQLException exc) {
-                logger.error("Failed to update status for order ID: {}", orderId, exc);
-                return false;
-            } finally {
-                if (connection != null) {
-                    ConnectionPool.getInstance().releaseConnection(connection);
-                }
+        } finally {
+            if (connection != null) {
+                ConnectionPool.getInstance().releaseConnection(connection);
             }
         }
+        return orders;
+    }
 
-        /**
-         * Extracts dense historical purchase logs matching the active customer credentials.
-         * Maps fields directly into core Order and nested OrderItem entity domains via JDBC.
-         *
-         * @param userId the target customer account primary identity reference
-         * @return a structured list containing full order headers and item rows lines
-         */
-        public List<Order> fetchCustomerOrderHistory ( final Long userId){
-            String sql = "SELECT o.order_id, o.status, o.price_order, o.created_at, " +
-                    "oi.order_item_id, oi.quantity, oi.price_at_purchase, " +
-                    "p.product_id, p.price " +
-                    "FROM orders o " +
-                    "LEFT JOIN order_items oi ON o.order_id = oi.order_id " +
-                    "LEFT JOIN products p ON oi.product_id = p.product_id " +
-                    "WHERE o.user_id = ? " +
-                    "ORDER BY o.created_at DESC";
+    @Override
+    public boolean updateStatus(final Long orderId, final String status) {
+        String sql = "UPDATE orders SET status = ? WHERE order_id = ?";
+        Connection connection = ConnectionPool.getInstance().getConnection();
 
-            List<Order> ordersList = new ArrayList<>();
-            Connection connection = ConnectionPool.getInstance().getConnection();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, status);
+            statement.setLong(2, orderId);
 
-            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-                stmt.setLong(1, userId);
-                try (ResultSet rs = stmt.executeQuery()) {
-                    Order currentOrder = null;
+            return statement.executeUpdate() > 0;
+        } catch (SQLException exc) {
+            logger.error("Failed to update status for order ID: {}", orderId, exc);
 
-                    while (rs.next()) {
-                        long orderId = rs.getLong("order_id");
-
-                        // Map order header row
-                        if (currentOrder == null || !currentOrder.getId().equals(orderId)) {
-                            currentOrder = new Order();
-                            currentOrder.setId(orderId);
-                            currentOrder.setStatus(OrderStatus.valueOf(rs.getString("status")));
-                            currentOrder.setTotalPrice(rs.getDouble("price_order"));
-
-                            if (rs.getTimestamp("created_at") != null) {
-                                currentOrder.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
-                            }
-
-                            ordersList.add(currentOrder);
-                        }
-
-                        // Map nested order items using your active OrderItem entity class
-                        long orderItemId = rs.getLong("order_item_id");
-                        if (orderItemId > 0) {
-                            Product product = new Product();
-                            product.setId(rs.getLong("product_id"));
-                            product.setPrice(rs.getDouble("price"));
-
-                            OrderItem item = new OrderItem(
-                                    orderItemId,
-                                    orderId,
-                                    product,
-                                    rs.getInt("quantity"),
-                                    rs.getDouble("price_at_purchase")
-                            );
-
-                            currentOrder.getItems().add(item);
-                        }
-                    }
-                }
-            } catch (SQLException exc) {
-                logger.error("Failed to query historical transaction collections for User ID: {}", userId, exc);
-            } finally {
-                if (connection != null) {
-                    ConnectionPool.getInstance().releaseConnection(connection);
-                }
+            throw new DatabaseException(exc);
+        } finally {
+            if (connection != null) {
+                ConnectionPool.getInstance().releaseConnection(connection);
             }
-            return ordersList;
         }
     }
+
+    /**
+     * Extracts dense historical purchase logs matching the active customer credentials.
+     * Maps fields directly into core Order and nested OrderItem entity domains via JDBC.
+     *
+     * @param userId the target customer account primary identity reference
+     * @return a structured list containing full order headers and item rows lines
+     */
+    public List<Order> fetchCustomerOrderHistory(final Long userId) {
+        String sql = "SELECT o.order_id, o.status, o.price_order, o.created_at, " +
+                "oi.order_item_id, oi.quantity, oi.price_at_purchase, " +
+                "p.product_id, p.price " +
+                "FROM orders o " +
+                "LEFT JOIN order_items oi ON o.order_id = oi.order_id " +
+                "LEFT JOIN products p ON oi.product_id = p.product_id " +
+                "WHERE o.user_id = ? " +
+                "ORDER BY o.created_at DESC";
+
+        List<Order> ordersList = new ArrayList<>();
+        Connection connection = ConnectionPool.getInstance().getConnection();
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setLong(1, userId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                Order currentOrder = null;
+
+                while (rs.next()) {
+                    long orderId = rs.getLong("order_id");
+
+                    if (currentOrder == null || !currentOrder.getId().equals(orderId)) {
+                        currentOrder = new Order();
+                        currentOrder.setId(orderId);
+                        currentOrder.setStatus(OrderStatus.valueOf(rs.getString("status")));
+                        currentOrder.setTotalPrice(rs.getDouble("price_order"));
+
+                        if (rs.getTimestamp("created_at") != null) {
+                            currentOrder.setCreatedAt(rs.getTimestamp("created_at").toLocalDateTime());
+                        }
+
+                        ordersList.add(currentOrder);
+                    }
+
+                    long orderItemId = rs.getLong("order_item_id");
+                    if (orderItemId > 0) {
+                        Product product = new Product();
+                        product.setId(rs.getLong("product_id"));
+                        product.setPrice(rs.getDouble("price"));
+
+                        OrderItem item = new OrderItem(
+                                orderItemId,
+                                orderId,
+                                product,
+                                rs.getInt("quantity"),
+                                rs.getDouble("price_at_purchase")
+                        );
+
+                        currentOrder.getItems().add(item);
+                    }
+                }
+            }
+        } catch (SQLException exc) {
+            logger.error("Failed to query historical transaction collections for User ID: {}", userId, exc);
+
+            throw new DatabaseException(exc);
+        } finally {
+            if (connection != null) {
+                ConnectionPool.getInstance().releaseConnection(connection);
+            }
+        }
+        return ordersList;
+    }
+}

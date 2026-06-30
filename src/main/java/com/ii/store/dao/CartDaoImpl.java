@@ -1,5 +1,6 @@
 package com.ii.store.dao;
 
+import com.ii.store.exception.DatabaseException;
 import com.ii.store.model.Cart;
 import com.ii.store.model.CartItem;
 import com.ii.store.model.Category;
@@ -107,6 +108,9 @@ public class CartDaoImpl implements CartDao {
             }
         } catch (SQLException exc) {
             logger.error("Critical error during findOrCreateCartByUserId mapping execution for user ID: {}", userId, exc);
+
+            throw new DatabaseException(exc);
+
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -116,7 +120,7 @@ public class CartDaoImpl implements CartDao {
     }
 
     @Override
-    public boolean addItemToCart(final Long cartId, Long productId, int quantity) {
+    public boolean addItemToCart(final Long cartId, final Long productId, final int quantity) {
         String checkSql = "SELECT cart_item_id, quantity FROM cart_items WHERE cart_id = ? AND product_id = ?";
         String updateSql = "UPDATE cart_items SET quantity = ? WHERE cart_item_id = ?";
         String deleteSql = "DELETE FROM cart_items WHERE cart_item_id = ?";
@@ -166,6 +170,8 @@ public class CartDaoImpl implements CartDao {
                 connection.rollback();
             } catch (SQLException rlbExc) {
                 logger.error("Transaction recovery rollback execution failed", rlbExc);
+
+                throw new DatabaseException(exc);
             }
             logger.error("Failed to add product ID {} to database cart table ID {}", productId, cartId, exc);
             isOperationSuccessful = false;
@@ -189,7 +195,7 @@ public class CartDaoImpl implements CartDao {
         } catch (SQLException exc) {
             logger.error("Failed to remove row from cart_items table with ID: {}", cartItemId, exc);
 
-            return false;
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);
@@ -211,7 +217,7 @@ public class CartDaoImpl implements CartDao {
         } catch (SQLException exc) {
             logger.error("Failed to clear cart content for database cart ID: {}", cartId, exc);
 
-            return false;
+            throw new DatabaseException(exc);
         } finally {
             if (connection != null) {
                 ConnectionPool.getInstance().releaseConnection(connection);

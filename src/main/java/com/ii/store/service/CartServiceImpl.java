@@ -4,6 +4,7 @@ import com.ii.store.dao.CartDao;
 import com.ii.store.model.Cart;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -13,24 +14,23 @@ import org.springframework.stereotype.Service;
 @Service
 public class CartServiceImpl implements CartService {
 
+    @Autowired
+    private CartDao cartDao;
+
     private static final Logger logger = LoggerFactory.getLogger(CartServiceImpl.class);
-    private final CartDao cartDao;
 
     /**
-     * Injection constructor binding the underlying cart data layer.
-     *
-     * @param cartDao the cart data access component
+     * {@inheritDoc}
      */
-    public CartServiceImpl(CartDao cartDao) {
-        this.cartDao = cartDao;
-    }
-
     @Override
     public Cart getCartByUserId(Long userId) {
         logger.info("Business request: loading core cart profile for user ID: {}", userId);
         return cartDao.findOrCreateCartByUserId(userId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean addProductToCart(Long cartId, Long productId, int quantity) {
         if (quantity == 0) {
@@ -41,18 +41,27 @@ public class CartServiceImpl implements CartService {
         return cartDao.addItemToCart(cartId, productId, quantity);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean removeProductFromCart(Long cartItemId) {
         logger.info("Business request: destroying cart item row from cart_items table with primary key ID: {}", cartItemId);
         return cartDao.removeItemFromCart(cartItemId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean clearAllCartContent(Long cartId) {
         logger.info("Business request: executing full database purge on items inside cart row: {}", cartId);
         return cartDao.clearCart(cartId);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public double calculateCartTotal(Cart cart) {
         if (cart == null || cart.getItems() == null || cart.getItems().isEmpty()) {

@@ -118,16 +118,23 @@
 
         <div class="header-right-controls">
             <div class="controls-top-row">
+                <!-- ИСПРАВЛЕНО: Вариант переключателя языков для админского файла каталога -->
                 <div class="brand-lang-switch">
-                    <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>
+                    <a th:href="@{/admin/catalog(lang='en', page=${currentPage != null ? currentPage : 1}, size=${pageSize != null ? pageSize : 9})}">EN</a>
+                    |
+                    <a th:href="@{/admin/catalog(lang='ru', page=${currentPage != null ? currentPage : 1}, size=${pageSize != null ? pageSize : 9})}">RU</a>
                 </div>
+
+                <!--                <div class="brand-lang-switch">-->
+<!--                    <a href="?lang=en">EN</a> | <a href="?lang=ru">RU</a>-->
+<!--                </div>-->
                 <a href="/logout" class="logout-link" th:text="#{header.logout}">Logout</a>
             </div>
 
             <div class="controls-bottom-row">
-                <a th:href="@{/admin/catalog}" class="text-link" th:text="#{admin.manage.catalog}">Manage Catalog</a>
+                <a th:href="@{/admin/catalog(page=1, size=3)}" class="text-link" th:text="#{admin.manage.catalog}">Manage Catalog</a>
                 <a th:href="@{/admin/users}" class="text-link" th:text="#{admin.manage.users}">Manage Users</a>
-                <a th:href="@{/admin/orders}" class="text-link" th:text="#{admin.manage.orders}">Manage Orders</a>
+                <a th:href="@{/admin/admin-orders}" class="text-link" th:text="#{admin.manage.orders}">Manage Orders</a>
             </div>
 
         </div>
@@ -179,14 +186,21 @@
                 <!-- Блок изменения/удаления товара -->
                 <div class="admin-actions-block">
                     <!-- ИСПРАВЛЕНО: путь изменен с /admin/edit/product на /admin/catalog/edit -->
-                    <a th:href="@{/admin/catalog/edit(id=${product.id})}" class="btn-admin-edit"
+                    <a th:href="@{/admin/catalog/edit(id=${product.id}, backPage=${currentPage})}" class="btn-admin-edit"
                        th:text="#{catalog.edit.button}">
                         Edit Product
                     </a>
+                    <!-- ИСПРАВЛЕНО: Передаем текущую страницу админского каталога в GET-параметре backPage -->
+<!--                    <a th:href="@{/admin/catalog/edit(id=${product.id}, backPage=${currentPage})}" class="btn-edit">-->
+<!--                        EDIT PRODUCT-->
+<!--                    </a>-->
 
-                    <a th:href="@{/admin/product/delete(id=${product.id})}" class="btn-admin-delete"
+
+                    <a th:href="@{/admin/catalog/delete(id=${product.id})}" class="btn-admin-delete"
                        th:text="#{catalog.delete.button}"
-                       onclick="return confirm(document.documentElement.lang === 'ru' ? 'Удалить этот товар?' : 'Delete this product?')">
+                       th:onclick="return confirm([[#{catalog.delete.confirm}]]);">
+<!--                       onclick="return confirm(document.documentElement.lang === 'ru' ? 'Удалить этот товар?' : 'Delete this product?')"-->
+
                         Delete Product
                     </a>
                 </div>

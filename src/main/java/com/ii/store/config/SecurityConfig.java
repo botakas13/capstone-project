@@ -23,17 +23,14 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private final UserDetailsService userDetailsService;
-
-    public SecurityConfig(UserDetailsService userDetailsService) {
-        this.userDetailsService = userDetailsService;
-    }
+    @Autowired
+    private UserDetailsService userDetailsService;
 
     @Autowired
     private CustomSuccessHandler customSuccessHandler;
 
-    @Autowired //+=
-    public void configureGlobal(AuthenticationManagerBuilder auth) throws Exception {
+    @Autowired
+    public void configureGlobal(final AuthenticationManagerBuilder auth) throws Exception {
         auth
                 .userDetailsService(userDetailsService)
                 .passwordEncoder(passwordEncoder());
@@ -55,25 +52,17 @@ public class SecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.ALWAYS) // Всегда создавать сессию
                 )
                 .authorizeHttpRequests(auth -> auth
-                        // Доступно абсолютно всем (включая неавторизованных)
                         .antMatchers("/login", "/register", "/").permitAll()
-                        .antMatchers("/resources/**", "/static/**", "/css/**", "/js/**", "/**/*.css", "/**/*.js").permitAll() //"/resources/**", "/static/**", "/css/**", "/js/**"
-
-                        // Доступно ТОЛЬКО Администратору
+                        .antMatchers("/resources/**", "/static/**", "/css/**", "/js/**", "/**/*.css", "/**/*.js").permitAll()
                         .antMatchers("/users/**", "/admin/**").hasRole("ADMIN")
-
-                        // Доступно ТОЛЬКО Клиенту (Админ сюда зайти не сможет)
                         .antMatchers("/cart/**", "/profile/**").hasRole("CUSTOMER")
-
-                        // Общие разделы (Каталог и Заказы видят оба, но каждый свой интерфейс)
                         .antMatchers("/catalog").hasAnyRole("CUSTOMER", "ADMIN")
                         .antMatchers("/orders/**").hasAnyRole("CUSTOMER", "ADMIN").anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/perform_login")
-                        //            .defaultSuccessUrl("/catalog", true)
-                              .successHandler(customSuccessHandler)
+                        .successHandler(customSuccessHandler)
                         .permitAll()
                 )
                 .logout(logout -> logout
@@ -98,10 +87,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
+    public AuthenticationManager authenticationManager(final AuthenticationConfiguration authConfig) throws Exception {
         return authConfig.getAuthenticationManager();
     }
-
-
 }
 

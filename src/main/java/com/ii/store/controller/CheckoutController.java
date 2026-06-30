@@ -7,6 +7,7 @@ import com.ii.store.service.OrderService;
 import com.ii.store.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,18 +22,17 @@ import java.security.Principal;
  */
 @Controller
 public class CheckoutController {
+
+    @Autowired
+    private CartService cartService;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private OrderService orderService;
+
     private static final Logger logger = LoggerFactory.getLogger(CheckoutController.class);
-    private final CartService cartService;
-    private final UserService userService;
-private final OrderService orderService;
-    /**
-     * Injects core cart and user business logic dependencies.
-     */
-    public CheckoutController(final CartService cartService, final UserService userService, final OrderService orderService) {
-        this.cartService = cartService;
-        this.userService = userService;
-        this.orderService = orderService;
-    }
 
     /**
      * Renders the final checkout order overview and mock payment gateway confirmation page.
